@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="version" content="v4.10">
+<meta name="version" content="v4.11">
 <meta name="build-date" content="2026-12-28">
 <title>地球online —— 流年攻略</title>
 <style>
@@ -211,7 +211,7 @@
     <div class="pad" style="margin-top:-58px;position:relative;">
       <div class="boot mono">&gt; YEAR QUEST ...</div>
       <h1>地球online<br><span class="h1-sub">—— 流年攻略</span></h1>
-      <div class="ver mono">EARTH ONLINE · ANNUAL GUIDE · v4.10</div>
+      <div class="ver mono">EARTH ONLINE · ANNUAL GUIDE · v4.11</div>
       <p class="desc">选一个年份，看看这局是顺风还是该稳一手：<br>哪方面加分、哪方面要留意。</p>
       <div class="field"><label>出生日期 · BIRTH DATE</label>
         <div class="row"><select id="yy"></select><select id="mm"></select><select id="dd"></select></div></div>
@@ -1544,9 +1544,9 @@ function baseWealth(C,MAP){
   p.push(ways.join("；"));
   var kuName=MU_ZHI[ctrl],kuZhi=ZHI.indexOf(kuName),hasKu=C.zhis.indexOf(kuZhi)>=0||dz===kuZhi;
   var natalChongKu=C.zhis.some(function(z){ return z!==kuZhi&&pair(z,kuZhi,LIUCHONG); });
-  if(!hasKu) p.push("没有专门存钱的库，钱靠平时的进项习惯管住");
-  else if((dz!=null&&pair(dz,kuZhi,LIUCHONG))||natalChongKu) p.push("带财库（"+kuName+"），但库门被冲开，进得多也出得快，存钱要单独留一笔");
-  else if(dz!=null&&pair(dz,kuZhi,LIUHE)) p.push("带财库（"+kuName+"），这步运把库门合住，钱存得住，取用却没那么灵活");
+  if(!hasKu) p.push("没有财库，钱靠平时的进项习惯管住");
+  else if((dz!=null&&pair(dz,kuZhi,LIUCHONG))||natalChongKu) p.push("带财库（"+kuName+"），但被冲开，进得多也出得快，存钱要单独留一笔");
+  else if(dz!=null&&pair(dz,kuZhi,LIUHE)) p.push("带财库（"+kuName+"），库被合住，钱存得住，取用却没那么灵活");
   else p.push("带财库（"+kuName+"），钱能沉淀下来，适合留一笔当底");
   var dyEl=dz!=null?zhiEle(dz):"",dgEl=dg!=null?GAN_ELEM[dg]:"",fav=[C.yong].concat(C.xi);
   function hasEl(e){ return !!e&&(dyEl===e||dgEl===e); }
@@ -1556,9 +1556,9 @@ function baseWealth(C,MAP){
   else if(hasEl(dE)) e="眼下同辈助力多，合作能成事，分账也要先说清";
   else if(hasEl(producer)) e="眼下平台和资历帮得上忙，稳中取财";
   else if(hasEl(controller)) e="眼下担子偏重，钱要靠业绩和硬活拿";
-  else if(fav.indexOf(dyEl)>=0||fav.indexOf(dgEl)>=0) e="眼下对进项这一路是帮忙的";
-  else if(C.ji.indexOf(dyEl)>=0||C.ji.indexOf(dgEl)>=0) e="眼下对进项这一路添了点阻力，稳着来";
-  else e="眼下对进项这一路影响不大，按原来的节奏走";
+  else if(fav.indexOf(dyEl)>=0||fav.indexOf(dgEl)>=0) e="眼下进项这块有人帮衬，谈钱谈单更顺";
+  else if(C.ji.indexOf(dyEl)>=0||C.ji.indexOf(dgEl)>=0) e="眼下进项这块阻力偏多，稳着来";
+  else e="眼下进项这块变化不大，按原来的节奏走";
   p.push(e);
   return p.join("；")+"。";
 }
@@ -1617,30 +1617,30 @@ function baseCareer(C,MAP){
   var yx=AREA_ELEM[yong];
   var yongTou=C.gans.some(function(g,i){ return i!==2&&GAN_ELEM[g]===yong; });
   var yongRoot=C.zhis.some(function(z){ return zhiEle(z)===yong||HIDDEN[z].some(function(h){ return GAN_ELEM[h[0]]===yong&&h[1]>=0.3; }); });
-  p.push("最得力的方向是"+(yx?"「"+yx.short+"」":"")+(yongRoot||yongTou?"，使得上劲":"，根不深，要多借外力"));
-  if(C.score>=55) p.push("自身底气足，扛得住事");
-  else if(C.score>=45) p.push("自身底气中等，稳着来能扛");
-  else p.push("自身底气偏弱，硬扛不如借力");
+  p.push("最适合你使力的方向是"+(yx?"「"+yx.short+"」":"")+(yongRoot||yongTou?"，越做越顺手":"，但根底不深，单靠它不够，要多借外力"));
+  if(C.score>=55) p.push("扛事的底子足，重活接得住");
+  else if(C.score>=45) p.push("扛事的底子中等，稳着来能接住");
+  else p.push("扛事的底子偏弱，硬扛不如找人搭手");
   var mHelp=(mE===yong||C.xi.indexOf(mE)>=0||elemAfter(mE,1)===yong);
   var mKe=(elemAfter(mE,3)===yong||elemAfter(yong,3)===mE);
-  var mLine=mE===yong?"大环境顺着你":
+  var mLine=mE===yong?"周围的环境顺着你":
     (C.xi.indexOf(mE)>=0?"环境助力大":
     (elemAfter(mE,1)===yong?"做事顺水":
-    (C.ji.indexOf(mE)>=0?"大环境常要你多费力气":
+    (C.ji.indexOf(mE)>=0?"周围的事常要你多费力气":
     (mKe?"做事容易顶牛":"环境不紧不松"))));
   p.push(mLine);
   var strong=C.score>=52,yongOk=(yongRoot||yongTou)&&!C.yongBroken;
-  if(mHelp&&strong&&yongOk) p.push("底子顺，顺着走就有回响");
-  else if(mHelp&&(strong||yongOk)) p.push("底子基本顺，还差一处要补，补上就顺");
-  else p.push("底子偏紧，单靠自己硬推吃力，要借外部助力或先把根底补起来");
-  if(C.yongBroken&&C.xi.indexOf(C.yongBroken)<0) p.push("最得力的方向被"+C.yongBroken+"克着，发挥要打个折扣，遇事先护住这一头");
+  if(mHelp&&strong&&yongOk) p.push("整体是顺的，顺着走就有回响");
+  else if(mHelp&&(strong||yongOk)) p.push("整体基本顺，还差一处，补上就更顺");
+  else p.push("整体偏紧，单靠自己硬推吃力，要借外部助力或先把根底补上");
+  if(C.yongBroken&&C.xi.indexOf(C.yongBroken)<0) p.push("长处容易使不出来，发挥打折扣，遇事先保住最要紧的那一头");
   var dyEl=dz!=null?zhiEle(dz):"",dgEl=dg!=null?GAN_ELEM[dg]:"";
   var help=(!!dyEl&&(dyEl===yong||elemAfter(dyEl,4)===yong||fav.indexOf(dyEl)>=0))||(!!dgEl&&(dgEl===yong||elemAfter(dgEl,4)===yong||fav.indexOf(dgEl)>=0));
   var harm=(!!dyEl&&(C.ji.indexOf(dyEl)>=0||elemAfter(dyEl,3)===yong))||(!!dgEl&&(C.ji.indexOf(dgEl)>=0||elemAfter(dgEl,3)===yong));
-  if(help&&!harm) p.push("眼下这步运顺风，多推一把");
-  else if(harm&&!help) p.push("眼下这步运偏耗，做事多留后手，别硬碰");
-  else if(help&&harm) p.push("眼下这步运顺逆参半，顺的时候抓紧、卡的时候收着");
-  else p.push("眼下这步运不偏不倚，按原来的打法走");
+  if(help&&!harm) p.push("眼下劲头和时机顺手，该推的主动推一把");
+  else if(harm&&!help) p.push("眼下偏累，做事多留后手，别硬碰");
+  else if(help&&harm) p.push("眼下有顺有卡，顺的时候抓紧、卡的时候收着");
+  else p.push("眼下没什么大波动，按原来的打法走");
   return p.join("；")+"。";
 }
 
@@ -1655,9 +1655,9 @@ function baseHealth(C,MAP){
   p.push("体质上"+HEALTH_SYS[top]+"容易先吃紧，"+HEALTH_SYS[low]+"底子偏薄");
   p.push("平时多照看"+(HEALTH_TAG[fav[0]]||"常用一侧")+"这一路，少耗"+(HEALTH_TAG[ji[0]]||"耗神一侧")+"这一路");
   var dyEl=dz!=null?zhiEle(dz):"",dgEl=dg!=null?GAN_ELEM[dg]:"";
-  if((!!dyEl&&ji.indexOf(dyEl)>=0)||(!!dgEl&&ji.indexOf(dgEl)>=0)) p.push("眼下这步运偏耗，对应部位要更护着");
-  else if((!!dyEl&&fav.indexOf(dyEl)>=0)||(!!dgEl&&fav.indexOf(dgEl)>=0)) p.push("眼下这步运对身体是补的，底子比之前松快");
-  else p.push("眼下这步运对身体影响不大");
+  if((!!dyEl&&ji.indexOf(dyEl)>=0)||(!!dgEl&&ji.indexOf(dgEl)>=0)) p.push("眼下身体偏累，对应部位要更护着");
+  else if((!!dyEl&&fav.indexOf(dyEl)>=0)||(!!dgEl&&fav.indexOf(dgEl)>=0)) p.push("眼下身体状态比之前松快");
+  else p.push("眼下身体状态没什么大变化");
   return p.join("；")+"。";
 }
 
@@ -1701,11 +1701,11 @@ function flowCareer(C,MAP,Y,has){
   var juE=main?main.e:"",s="";
   var g1=fav.indexOf(e1)>=0,g2=fav.indexOf(e2)>=0,b1=ji.indexOf(e1)>=0,b2=ji.indexOf(e2)>=0;
   if(hurt) s="今年工作上容易有变动或临时插进来的事，要紧的事多留个后手";
-  else if(juE&&fav.indexOf(juE)>=0) s="今年做事容易成，环境是推你的，该争取的主动争取";
+  else if(juE&&fav.indexOf(juE)>=0) s="今年做事容易成，该争取的主动争取";
   else if(juE&&ji.indexOf(juE)>=0) s="今年容易被事拖住节奏，别硬顶，保住主线";
   else if((g1||g2)&&(b1||b2)) s="今年一边有机会、一边有消耗，抓重点别铺太开";
-  else if(g1||g2) s="今年大环境是帮你的，该争取的可以主动一点";
-  else if(b1||b2) s="今年大环境消耗偏多，稳着来，少硬碰";
+  else if(g1||g2) s="今年有人帮衬，该争取的主动一点";
+  else if(b1||b2) s="今年消耗偏多，稳着来，少硬碰";
   else s="";
   return s?s+"。":"";
 }
@@ -2122,7 +2122,7 @@ function renderYear(){
   H+='<button class="btn" onclick="unlockNewYear()">解 锁 新 的 年 份 · 用 新 卡 密</button>'+
     '<button class="btn ghost" onclick="showArch()">我 的 年 度 档 案（'+mine.length+' 份）</button>'+
     '<div class="r-unlocked" id="r-unlocked-note" style="display:block">本设备已解锁 '+yrs.join("、")+' · 随时可回看</div>'+
-    '<div class="disc">仅供传统文化研习与自我探索参考，不作具体人事断言，<br>不用于断寿限、判生死、医疗或投资决策。<br>版本 v4.10</div>';
+    '<div class="disc">仅供传统文化研习与自我探索参考，不作具体人事断言，<br>不用于断寿限、判生死、医疗或投资决策。<br>版本 v4.11</div>';
   body.innerHTML=H;
 }
 
