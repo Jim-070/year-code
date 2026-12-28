@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="version" content="v4.14">
+<meta name="version" content="v4.15">
 <meta name="build-date" content="2026-12-28">
 <title>地球online —— 流年攻略</title>
 <style>
@@ -212,7 +212,7 @@
     <div class="pad" style="margin-top:-58px;position:relative;">
       <div class="boot mono">&gt; YEAR QUEST ...</div>
       <h1>地球online<br><span class="h1-sub">—— 流年攻略</span></h1>
-      <div class="ver mono">EARTH ONLINE · ANNUAL GUIDE · v4.14</div>
+      <div class="ver mono">EARTH ONLINE · ANNUAL GUIDE · v4.15</div>
       <p class="desc">选一个年份，看看这局是顺风还是该稳一手：<br>哪方面加分、哪方面要留意。</p>
       <div class="field"><label>出生日期 · BIRTH DATE</label>
         <div class="row"><select id="yy"></select><select id="mm"></select><select id="dd"></select></div></div>
@@ -1536,9 +1536,9 @@ function baseWealth(C,MAP){
     (yin>=1.5?"靠平台、资历和证照托底，稳中取":"靠自己一点点做出来，靠积累滚起来"));
   var sceneWay="";
   if(peer>=1.3) sceneWay=(C.score<50||(cai>=1.8&&C.score<58))
-    ?"上班的凭表现谈回报，自己接活的先谈清分账再开工":"合伙的分账要先说清，别把人情和账混在一起";
+    ?"打工一族可凭工作表现争取薪酬加幅；从商及自行接活者宜先将分账与权责说清，再洽谈合作，以免日后起争执":"合伙的分账要先说清，别把人情和账混在一起";
   else if(peer>=0.9&&C.score<45) sceneWay="身边人搭把手能省不少力，该借力时别硬扛";
-  else if(guan>=1.2&&food>=0.9) sceneWay="上班的凭表现谈回报，自己接活的先谈清分账再开工";
+  else if(guan>=1.2&&food>=0.9) sceneWay="打工一族可凭工作表现争取薪酬加幅；从商及自行接活者宜先将分账与权责说清，再洽谈合作，以免日后起争执";
   else if(guan>=1.2) sceneWay="拿业绩说话，重要分工和回报先谈清";
   else if(yin>=1.5) sceneWay="稳住手头的平台和资历，别急着另起炉灶";
   else sceneWay="先把手上一件事做扎实，再慢慢扩";
@@ -1616,9 +1616,9 @@ function baseCareer(C,MAP){
   var strong=C.score>=52,yongOk=(yongRoot||yongTou)&&!C.yongBroken;
   var s1=head+(head.indexOf("，")>=0?"。":"，")+body+"。";
   var s2="";
-  if(mHelp&&strong&&yongOk) s2="整体是顺的，顺着走就有回响；带团队的放手分派，独立推进的挑要紧的先落。";
-  else if(mHelp&&(strong||yongOk)) s2="整体基本顺，还差一处，补上就更顺；带团队的多听一线意见，独立推进的先把短板补上。";
-  else s2="整体偏紧，单靠自己硬推吃力；带团队的多借外部助力，独立推进的先补根底再铺开。";
+  if(mHelp&&strong&&yongOk) s2="打工一族可凭出色表现获上司赏识，权责可望提升；从商及自行接活者宜把握手头机会，要事优先落实，避免精力分散。";
+  else if(mHelp&&(strong||yongOk)) s2="打工一族先稳住现有岗位，表现获得认可以后再争取加担子；从商及自行接活者宜多听各方意见，补齐薄弱一环再图扩展，不宜急进。";
+  else s2="打工一族谨守本职，不宜硬接范围以外的任务；从商及自行接活者宜多借外部助力，先把根基打稳，暂缓扩张，以免事倍功半。";
   if(C.yongBroken&&C.xi.indexOf(C.yongBroken)<0) s2+="长处容易使不出来，发挥打折扣，遇事先保住最要紧的那一头。";
   var dyEl=dz!=null?zhiEle(dz):"",dgEl=dg!=null?GAN_ELEM[dg]:"";
   var help=(!!dyEl&&(dyEl===yong||elemAfter(dyEl,4)===yong||fav.indexOf(dyEl)>=0))||(!!dgEl&&(dgEl===yong||elemAfter(dgEl,4)===yong||fav.indexOf(dgEl)>=0));
@@ -1665,7 +1665,7 @@ function flowWealth(C,MAP,has){
   return s?s+"。":"";
 }
 function flowLove(C,MAP,sex,has){
-  if(!has) return "已婚：今年感情平稳，日子照常过，家里的事多商量。未婚：今年感情一般，缘分急不来，多出门见人，别急着定下来。";
+  if(!has) return "已婚：今年感情平稳，日子照常过，家里的事多商量。\n未婚：今年感情一般，缘分急不来，多出门见人，别急着定下来。";
   var starEl=sex==="f"?C.controller:C.ctrl;
   var e1=GAN_ELEM[MAP.gan],e2=zhiEle(MAP.zhi),lyZ=MAP.zhi,z=C.zhis[2];
   var peach=[]; [C.zhis[0],C.zhis[2]].forEach(function(z0){ var pz=peachOf(z0); if(peach.indexOf(pz)<0)peach.push(pz); });
@@ -2219,7 +2219,7 @@ function renderYear(){
     H+=GROUPS.map(function(g){
       var polTxt=polText(g.pol),inner="";
       if(g.base) inner+='<p class="evp evbase">'+esc(g.base)+'</p>';
-      if(g.flow) inner+='<p class="evp evflow">'+esc(g.flow)+'</p>';
+      if(g.flow) inner+='<p class="evp evflow">'+esc(g.flow).replace(/\n/g,"<br>")+'</p>';
       if(g.key==="health"){
         inner+=(g.health&&g.health.length?healthHtml(g.health):"");
       } else if(g.items&&g.items.length){
@@ -2255,7 +2255,7 @@ function renderYear(){
   H+='<button class="btn" onclick="unlockNewYear()">解 锁 新 的 年 份 · 用 新 卡 密</button>'+
     '<button class="btn ghost" onclick="showArch()">我 的 年 度 档 案（'+mine.length+' 份）</button>'+
     '<div class="r-unlocked" id="r-unlocked-note" style="display:block">本设备已解锁 '+yrs.join("、")+' · 随时可回看</div>'+
-    '<div class="disc">仅供传统文化研习与自我探索参考，不作具体人事断言，<br>不用于断寿限、判生死、医疗或投资决策。<br>版本 v4.14</div>';
+    '<div class="disc">仅供传统文化研习与自我探索参考，不作具体人事断言，<br>不用于断寿限、判生死、医疗或投资决策。<br>版本 v4.15</div>';
   body.innerHTML=H;
 }
 
@@ -2269,7 +2269,7 @@ function archDetail(r){
   var E=r.event||{},b=r.birth,ITS=eventItems(E),GRP=normGroups(E);
   function row(k,v,cls){ return '<div class="arow'+(cls?' '+cls:'')+'"><span class="ak">'+k+'</span><span class="av">'+v+'</span></div>'; }
   function pill(p){ var pt=polText(p); return pt?'<span class="atag '+p+'">'+esc(pt)+'</span>':''; }
-  function para(t){ return '<p class="apara">'+esc(t)+'</p>'; }
+  function para(t){ return '<p class="apara">'+esc(t).replace(/\n/g,"<br>")+'</p>'; }
   var h="";
   h+=row("生辰",esc(birthTxt(b)));
   h+=row("评级",esc(r.tone+"（"+r.sub+"）　难度 "+(r.meta?r.meta.diff:"")+"　打法 "+(r.meta?r.meta.play:"")));
