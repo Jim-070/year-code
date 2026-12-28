@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="version" content="v4.10">
+<meta name="build-date" content="2026-12-28">
 <title>地球online —— 流年攻略</title>
 <style>
   :root{
@@ -209,7 +211,7 @@
     <div class="pad" style="margin-top:-58px;position:relative;">
       <div class="boot mono">&gt; YEAR QUEST ...</div>
       <h1>地球online<br><span class="h1-sub">—— 流年攻略</span></h1>
-      <div class="ver mono">EARTH ONLINE · ANNUAL GUIDE · v1.0</div>
+      <div class="ver mono">EARTH ONLINE · ANNUAL GUIDE · v4.10</div>
       <p class="desc">选一个年份，看看这局是顺风还是该稳一手：<br>哪方面加分、哪方面要留意。</p>
       <div class="field"><label>出生日期 · BIRTH DATE</label>
         <div class="row"><select id="yy"></select><select id="mm"></select><select id="dd"></select></div></div>
@@ -2120,7 +2122,7 @@ function renderYear(){
   H+='<button class="btn" onclick="unlockNewYear()">解 锁 新 的 年 份 · 用 新 卡 密</button>'+
     '<button class="btn ghost" onclick="showArch()">我 的 年 度 档 案（'+mine.length+' 份）</button>'+
     '<div class="r-unlocked" id="r-unlocked-note" style="display:block">本设备已解锁 '+yrs.join("、")+' · 随时可回看</div>'+
-    '<div class="disc">仅供传统文化研习与自我探索参考，不作具体人事断言，<br>不用于断寿限、判生死、医疗或投资决策。</div>';
+    '<div class="disc">仅供传统文化研习与自我探索参考，不作具体人事断言，<br>不用于断寿限、判生死、医疗或投资决策。<br>版本 v4.10</div>';
   body.innerHTML=H;
 }
 
