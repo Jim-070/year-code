@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="version" content="v4.15">
-<meta name="build-date" content="2026-12-28">
+<meta name="version" content="v4.16">
+<meta name="build-date" content="2026-12-29">
 <title>地球online —— 流年攻略</title>
 <style>
   :root{
@@ -212,7 +212,7 @@
     <div class="pad" style="margin-top:-58px;position:relative;">
       <div class="boot mono">&gt; YEAR QUEST ...</div>
       <h1>地球online<br><span class="h1-sub">—— 流年攻略</span></h1>
-      <div class="ver mono">EARTH ONLINE · ANNUAL GUIDE · v4.15</div>
+      <div class="ver mono">EARTH ONLINE · ANNUAL GUIDE · v4.16</div>
       <p class="desc">选一个年份，看看这局是顺风还是该稳一手：<br>哪方面加分、哪方面要留意。</p>
       <div class="field"><label>出生日期 · BIRTH DATE</label>
         <div class="row"><select id="yy"></select><select id="mm"></select><select id="dd"></select></div></div>
@@ -1522,18 +1522,18 @@ function baseWealth(C,MAP){
   var cai=w[ctrl],food=w[child],peer=w[dE],yin=w[producer],guan=w[controller];
   var zw=tgWeight(C,"正财",dg,dz),pw=tgWeight(C,"偏财",dg,dz);
   /* 结论式三段：总断一句 → 得财方式与分场景做法 → 留钱做法；年内引动由 flowWealth 承担 */
-  var a="收入来路"+(cai>=1.8?"算宽":(cai>=0.8?"不窄":(cai>=0.3?"偏窄":"偏薄")));
+  var a="收入来路"+(cai>=1.8?"算宽":(cai>=0.8?"不窄":"偏窄"));
   if(zw>=0.8&&pw>=0.8) a+="，固定的和临时的两路都有";
   else if(zw>=0.8) a+="，靠固定来路更稳，工资或老客户这类更靠得住";
   else if(pw>=0.8) a+="，偏临时机会，新客户、新项目来得快，也要留得住";
   else if(cai>=0.3) a+="，来路比较散，稳住一两处固定活更实在";
   var b="";
   if(C.score>=55) b=cai>=1.8?"进项多了也接得稳":(cai>=0.8?"担得住，只是进项不算厚，得多开一条来路":"担得住，只是进项薄，得先把渠道做起来");
-  else if(C.score>=45) b=cai>=1.8?"摊子别一下铺太大，稳着来能接住":"量力而行、稳扎稳打";
+  else if(C.score>=45) b=cai>=1.8?"摊子别一下子铺太大，稳着来才接得住":"量力而行、稳扎稳打";
   else b=cai>=1.8?"钱过手容易留不住，进得多也要单独留一笔":(cai>=0.8?"别轻易加杠杆":"适合稳着攒，先保住手里的");
   var mainWay=food>=0.9?"靠手艺、作品和交付换钱最实在":
     (guan>=1.2?"靠业绩、职责和硬活拿回报":
-    (yin>=1.5?"靠平台、资历和证照托底，稳中取":"靠自己一点点做出来，靠积累滚起来"));
+    (yin>=1.5?"靠平台、资历和证照托底，稳中取财":"靠自己一点点做出来，靠积累滚起来"));
   var sceneWay="";
   if(peer>=1.3) sceneWay=(C.score<50||(cai>=1.8&&C.score<58))
     ?"打工一族可凭工作表现争取薪酬加幅；从商及自行接活者宜先将分账与权责说清，再洽谈合作，以免日后起争执":"合伙的分账要先说清，别把人情和账混在一起";
@@ -1545,7 +1545,7 @@ function baseWealth(C,MAP){
   var kuName=MU_ZHI[ctrl],kuZhi=ZHI.indexOf(kuName),hasKu=C.zhis.indexOf(kuZhi)>=0||dz===kuZhi;
   var natalChongKu=C.zhis.some(function(z){ return z!==kuZhi&&pair(z,kuZhi,LIUCHONG); });
   var k="";
-  if(!hasKu) k="没有财库，大额支出留一笔缓冲，按平时的进项习惯管住";
+  if(!hasKu) k="没有财库，大额支出留一笔缓冲，按平时的进账节奏管住";
   else if((dz!=null&&pair(dz,kuZhi,LIUCHONG))||natalChongKu) k="带财库（"+kuName+"），进得多也出得快，大额支出单独留一笔缓冲";
   else if(dz!=null&&pair(dz,kuZhi,LIUHE)) k="带财库（"+kuName+"），钱存得住，取用却没那么灵活，急用提前安排";
   else k="带财库（"+kuName+"），钱能沉淀下来，适合留一笔当底";
@@ -1560,15 +1560,15 @@ function baseLove(C,MAP,sex){
   var a="";
   if(sw>=2.2) a+="感情上不缺人喜欢，选择多了反而容易分心";
   else if(sw>=1.0) a+="感情上不缺机会";
-  else a+="感情缘分偏淡，多要自己经营";
+  else a+="感情缘分偏淡，多靠自己经营";
   var aExt=false;
   if(stemHasElem(C,starEl,dg,false)){ a+="，喜欢会说出口"; aExt=true; }
   else if(sw>=0.4){ a+="，心意藏得深，不轻易说出口"; aExt=true; }
   var z=C.zhis[2],tg=tenGod(C.dGan,HIDDEN[z][0][0]),ze=zhiEle(z);
   var how="";
-  if(ze===starEl) how="另一半多半就在身边，感情比较正";
+  if(ze===starEl) how="另一半多半就在身边，关系来得正";
   else if(tg==="比肩"||tg==="劫财") how="两个人更像搭伙过日子，各忙各的，也要留出说话的时间";
-  else if(tg==="食神"||tg==="伤官") how="相处里看重轻松、聊得来";
+  else if(tg==="食神"||tg==="伤官") how="相处中看重轻松，聊得来最要紧";
   else if(tg==="正印"||tg==="偏印") how="相处里求的是被理解、过得踏实";
   else how="感情最后要落到具体日子和分工上";
   var natHit="";
@@ -1581,23 +1581,23 @@ function baseLove(C,MAP,sex){
   var care="感情容易被身边人或家里牵动，小情绪别攒着";
   if(natHit==="冲") care="感情容易聚少离多，或受身边人影响，日程和家里的事多商量";
   else if(natHit==="刑") care="相处里容易反复较劲，话别攒着";
-  else if(natHit==="害") care="感情里的小情绪别攒着，别往心里放";
+  else if(natHit==="害") care="感情里的小情绪别攒着，也别往心里去";
   var peach=[]; [C.zhis[0],C.zhis[2]].forEach(function(z0){ var pz=peachOf(z0); if(peach.indexOf(pz)<0)peach.push(pz); });
   var hong=(3-C.zhis[0]+12)%12,tian=(hong+6)%12;
   var hasPeachN=C.zhis.some(function(z0){ return peach.indexOf(z0)>=0; });
   var hasXiN=C.zhis.indexOf(hong)>=0||C.zhis.indexOf(tian)>=0;
   var pop="";
-  if(hasPeachN) pop="人缘不错，容易被人注意，认识新人先从朋友处起，不宜操之过急";
-  else if(hasXiN) pop="人缘和喜事的机会比旁人顺，认识新人先从朋友处起，不宜操之过急";
+  if(hasPeachN) pop="人缘好，受欢迎；感情宜循序渐进，不宜操之过急";
+  else if(hasXiN) pop="人缘好，受欢迎；感情宜循序渐进，不宜操之过急";
   var now="";
   if(dz!=null&&(peach.indexOf(dz)>=0||dz===hong||dz===tian)) now="眼下认识新人的机会比平时多";
   var dyHit="";
   if(dz!=null){ if(dz===z) dyHit="同"; else if(pair(dz,z,LIUCHONG)) dyHit="冲"; else if(pair(dz,z,LIUHE)) dyHit="合"; else if(pair(dz,z,XINGP)) dyHit="刑"; else if(pair(dz,z,LIUHAI)) dyHit="害"; }
   if(dyHit==="冲") now="眼下感情容易起变化，聚散、搬迁、异地都要有心理准备";
   else if(dyHit==="合") now="眼下容易走近一段关系，或把关系定下来";
-  else if(dyHit==="刑") now="眼下相处里容易反复磨";
+  else if(dyHit==="刑") now="眼下相处里需要反复磨合";
   else if(dyHit==="同") now="眼下感情的事会被摆到台面上";
-  if(dz!=null&&zhiEle(dz)===starEl) now="眼下感情机会会变多";
+  if(dz!=null&&zhiEle(dz)===starEl) now="眼下感情机会变多";
   return a+(aExt?"。":"，")+how+"。"+care+"。"+(pop?pop+"。":"")+(now?now+"。":"");
 }
 
@@ -1610,21 +1610,21 @@ function baseCareer(C,MAP){
   var yongRoot=C.zhis.some(function(z){ return zhiEle(z)===yong||HIDDEN[z].some(function(h){ return GAN_ELEM[h[0]]===yong&&h[1]>=0.3; }); });
   var head="最适合你使力的方向是"+(yx?"「"+yx.short+"」":"");
   if(!(yongRoot||yongTou)) head+="，根底不深，单靠它不够，要多借外力";
-  var body=C.score>=55?"扛事的底子足，重活接得住":
-    (C.score>=45?"扛事的底子中等，稳着来能接住":"扛事的底子偏弱，硬扛不如找人搭手");
+  var body=C.score>=55?"扛事的底子厚，重活接得住":
+    (C.score>=45?"扛事的底子中等，稳着来能接住":"扛事的底子偏薄，硬扛不如找人搭手");
   var mHelp=(mE===yong||C.xi.indexOf(mE)>=0||elemAfter(mE,1)===yong);
   var strong=C.score>=52,yongOk=(yongRoot||yongTou)&&!C.yongBroken;
   var s1=head+(head.indexOf("，")>=0?"。":"，")+body+"。";
   var s2="";
   if(mHelp&&strong&&yongOk) s2="打工一族可凭出色表现获上司赏识，权责可望提升；从商及自行接活者宜把握手头机会，要事优先落实，避免精力分散。";
   else if(mHelp&&(strong||yongOk)) s2="打工一族先稳住现有岗位，表现获得认可以后再争取加担子；从商及自行接活者宜多听各方意见，补齐薄弱一环再图扩展，不宜急进。";
-  else s2="打工一族谨守本职，不宜硬接范围以外的任务；从商及自行接活者宜多借外部助力，先把根基打稳，暂缓扩张，以免事倍功半。";
-  if(C.yongBroken&&C.xi.indexOf(C.yongBroken)<0) s2+="长处容易使不出来，发挥打折扣，遇事先保住最要紧的那一头。";
+  else s2="打工一族谨守本职，不宜硬接职责范围以外的任务；从商及自行接活者宜多借外部助力，先把根基打稳，暂缓扩张，以免事倍功半。";
+  if(C.yongBroken&&C.xi.indexOf(C.yongBroken)<0) s2+="长处不容易使出来，发挥打折扣，遇事先保住最要紧的那件事。";
   var dyEl=dz!=null?zhiEle(dz):"",dgEl=dg!=null?GAN_ELEM[dg]:"";
   var help=(!!dyEl&&(dyEl===yong||elemAfter(dyEl,4)===yong||fav.indexOf(dyEl)>=0))||(!!dgEl&&(dgEl===yong||elemAfter(dgEl,4)===yong||fav.indexOf(dgEl)>=0));
   var harm=(!!dyEl&&(C.ji.indexOf(dyEl)>=0||elemAfter(dyEl,3)===yong))||(!!dgEl&&(C.ji.indexOf(dgEl)>=0||elemAfter(dgEl,3)===yong));
   var s3="";
-  if(help&&!harm) s3="眼下劲头和时机顺手，该推的主动推一把。";
+  if(help&&!harm) s3="眼下劲头足、时机顺手，该推的事主动推一把。";
   else if(harm&&!help) s3="眼下偏累，做事多留后手，别硬碰。";
   else if(help&&harm) s3="眼下有顺有卡，顺的时候抓紧、卡的时候收着。";
   else s3="眼下没什么大波动，按原来的打法走。";
@@ -1643,7 +1643,7 @@ function baseHealth(C,MAP){
   var s2="平时照看"+(HEALTH_TAG[fav[0]]||"常用一侧")+"这一路，少耗"+(HEALTH_TAG[ji[0]]||"耗神一侧")+"这一路；熬夜、应酬和生冷先收一收，换季注意呼吸道健康。";
   var dyEl=dz!=null?zhiEle(dz):"",dgEl=dg!=null?GAN_ELEM[dg]:"";
   var s3="";
-  if((!!dyEl&&ji.indexOf(dyEl)>=0)||(!!dgEl&&ji.indexOf(dgEl)>=0)) s3="眼下身体偏累，对应部位要更护着。";
+  if((!!dyEl&&ji.indexOf(dyEl)>=0)||(!!dgEl&&ji.indexOf(dgEl)>=0)) s3="眼下身体偏累，对应部位要多照看。";
   else if((!!dyEl&&fav.indexOf(dyEl)>=0)||(!!dgEl&&fav.indexOf(dgEl)>=0)) s3="今年身体状态尚可，作息照旧留心。";
   else s3="今年身体状态没什么大变化，照旧留心作息。";
   return s1+s2+s3;
@@ -1652,12 +1652,12 @@ function baseHealth(C,MAP){
 function flowWealth(C,MAP,has){
   if(!has){
     var w=elementPower(C,MAP&&MAP.dy?MAP.dy.gan:null,MAP&&MAP.dy?MAP.dy.zhi:null),cai=w[C.ctrl];
-    return (cai>=0.8&&C.score>=45)?"今年财运平稳，按平常的路子走就好。":"今年财运一般，稳住手里的最要紧。";
+    return (cai>=0.8&&C.score>=45)?"今年财运平稳，按平常的节奏走就好。":"今年财运一般，稳住手里的最要紧。";
   }
   var e1=GAN_ELEM[MAP.gan],e2=zhiEle(MAP.zhi),s="";
   var kuZhi=ZHI.indexOf(MU_ZHI[C.ctrl]);
   if(e1===C.ctrl||e2===C.ctrl) s="今年谈钱、谈单子的机会比平时多";
-  else if(e1===C.child||e2===C.child) s="今年靠手艺、作品和交付换钱的路子更顺";
+  else if(e1===C.child||e2===C.child) s="今年靠手艺、作品和交付换钱更顺";
   else if(e1===C.dE||e2===C.dE) s="今年同辈、合伙和人情往来变多，有人搭手，也容易分账";
   else if(C.zhis.indexOf(kuZhi)>=0&&(MAP.zhi===kuZhi||pair(MAP.zhi,kuZhi,LIUCHONG))) s="今年进出会频繁，进得快也容易出去，存钱要单独留一笔";
   else if(C.zhis.indexOf(kuZhi)>=0&&pair(MAP.zhi,kuZhi,LIUHE)) s="今年钱容易沉淀下来，取用却没那么灵活";
@@ -1674,10 +1674,10 @@ function flowLove(C,MAP,sex,has){
   if(e1===starEl||e2===starEl) s="今年认识人、走近一段关系的机会比平时多";
   else if(pair(lyZ,z,LIUCHONG)) s="今年感情容易起变化，聚散、搬迁、异地都要有心理准备";
   else if(pair(lyZ,z,LIUHE)) s="今年容易走近一段关系，或把关系往前推一步";
-  else if(pair(lyZ,z,XINGP)) s="今年相处里容易反复磨，话别攒着";
+  else if(pair(lyZ,z,XINGP)) s="今年相处需要反复磨合，话别攒着";
   else if(peach.indexOf(lyZ)>=0) s="今年人缘和认识新人的机会多，热闹里也要看清人";
   else if(lyZ===hong||lyZ===tian) s="今年见家长、定关系、办喜事的机会比平时好";
-  else if(pair(lyZ,z,LIUHAI)) s="今年小情绪和小误会别攒着，别往心里放";
+  else if(pair(lyZ,z,LIUHAI)) s="今年小情绪和小误会别攒着，也别往心里去";
   return s?s+"。":"";
 }
 function flowCareer(C,MAP,Y,has){
@@ -1688,11 +1688,11 @@ function flowCareer(C,MAP,Y,has){
   ((Y&&Y.impacts)||[]).forEach(function(it){ if(it.hurt&&it.hurt.indexOf(yong)>=0) hurt=true; });
   var juE=main?main.e:"",s="";
   var g1=fav.indexOf(e1)>=0,g2=fav.indexOf(e2)>=0,b1=ji.indexOf(e1)>=0,b2=ji.indexOf(e2)>=0;
-  if(hurt) s="今年工作上容易有变动或临时插进来的事，要紧的事多留个后手";
-  else if(juE&&fav.indexOf(juE)>=0) s="今年做事容易成，该争取的主动争取";
+  if(hurt) s="今年工作上容易有变动或临时插单，要紧的安排多留个后手";
+  else if(juE&&fav.indexOf(juE)>=0) s="今年做事容易成，该争取的机会主动争取";
   else if(juE&&ji.indexOf(juE)>=0) s="今年容易被事拖住节奏，别硬顶，保住主线";
   else if((g1||g2)&&(b1||b2)) s="今年一边有机会、一边有消耗，抓重点别铺太开";
-  else if(g1||g2) s="今年有人帮衬，该争取的主动一点";
+  else if(g1||g2) s="今年有人帮衬，该争取的机会主动一点";
   else if(b1||b2) s="今年消耗偏多，稳着来，少硬碰";
   else s="";
   return s?s+"。":"";
@@ -1785,10 +1785,10 @@ function keyWindows(C,DY,MAP,Y,R){
   if(care.length&&hold.length<2) hold.push(care[0]);
   var PUSH_TXT={
     "木":"适合报课、写方案、定长期规划，趁势把新点子落下来。",
-    "火":"适合露脸、谈合作、推上线，该争取的主动争。",
+    "火":"适合露脸、谈合作、推上线，该争取的机会主动争取。",
     "土":"适合谈预算、定分工，把手续和流程捋顺。",
-    "金":"适合谈条件、签约定、收尾回款，条款逐条核对。",
-    "水":"适合沟通引荐、串资源，把人脉和路子接起来。"
+    "金":"适合谈条件、签合同、收尾回款，条款逐条核对。",
+    "水":"适合沟通引荐、串资源，把人脉和资源接起来。"
   };
   var HOLD_GONG={
     "日":"家里和身边人容易起摩擦，日程放缓，重要约定缓一缓。",
@@ -1796,7 +1796,7 @@ function keyWindows(C,DY,MAP,Y,R){
     "年":"家里人和老关系上多留意，别赶着拍板，留出缓冲。",
     "时":"团队和后续安排容易反复，交付前多核一遍。"
   };
-  push.forEach(function(x){ picked[x.i]={when:x.when,kind:"push",tag:"可推进",t:PUSH_TXT[x.e]||"适合递方案、谈条件，冲一把手。"}; });
+  push.forEach(function(x){ picked[x.i]={when:x.when,kind:"push",tag:"可推进",t:PUSH_TXT[x.e]||"适合递方案、谈条件，趁势推一把。"}; });
   var hi=0;
   hold.forEach(function(x){
     if(hi>=2)return;
@@ -1804,7 +1804,7 @@ function keyWindows(C,DY,MAP,Y,R){
     var hit=x.tags.filter(function(t){ return t.indexOf("冲")===0; })[0]||x.tags[0]||"";
     var g=hit.slice(-1),ht=HOLD_GONG[g];
     if(isCare&&hi===0) picked[x.i]={when:x.when,kind:"care",tag:"要养护",t:WIN_CARE[hEl]||"身体最需养护的一段，作息放稳、别硬撑。"};
-    else picked[x.i]={when:x.when,kind:"hold",tag:"稳着来",t:ht||"节奏放缓，大额支出和重要签字先缓一缓。"};
+    else picked[x.i]={when:x.when,kind:"hold",tag:"稳着来",t:ht||"节奏放缓，大额支出和重要签字先押后。"};
     hi++;
   });
   var out=Object.keys(picked).map(function(k){ return picked[k]; })
@@ -2255,7 +2255,7 @@ function renderYear(){
   H+='<button class="btn" onclick="unlockNewYear()">解 锁 新 的 年 份 · 用 新 卡 密</button>'+
     '<button class="btn ghost" onclick="showArch()">我 的 年 度 档 案（'+mine.length+' 份）</button>'+
     '<div class="r-unlocked" id="r-unlocked-note" style="display:block">本设备已解锁 '+yrs.join("、")+' · 随时可回看</div>'+
-    '<div class="disc">仅供传统文化研习与自我探索参考，不作具体人事断言，<br>不用于断寿限、判生死、医疗或投资决策。<br>版本 v4.15</div>';
+    '<div class="disc">仅供传统文化研习与自我探索参考，不作具体人事断言，<br>不用于断寿限、判生死、医疗或投资决策。<br>版本 v4.16</div>';
   body.innerHTML=H;
 }
 
