@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="version" content="v4.16">
-<meta name="build-date" content="2026-12-29">
+<meta name="version" content="v4.18">
+<meta name="build-date" content="2026-12-30">
 <title>地球online —— 流年攻略</title>
 <style>
   :root{
@@ -212,7 +212,7 @@
     <div class="pad" style="margin-top:-58px;position:relative;">
       <div class="boot mono">&gt; YEAR QUEST ...</div>
       <h1>地球online<br><span class="h1-sub">—— 流年攻略</span></h1>
-      <div class="ver mono">EARTH ONLINE · ANNUAL GUIDE · v4.16</div>
+      <div class="ver mono">EARTH ONLINE · ANNUAL GUIDE · v4.18</div>
       <p class="desc">选一个年份，看看这局是顺风还是该稳一手：<br>哪方面加分、哪方面要留意。</p>
       <div class="field"><label>出生日期 · BIRTH DATE</label>
         <div class="row"><select id="yy"></select><select id="mm"></select><select id="dd"></select></div></div>
@@ -1746,6 +1746,60 @@ function yearTheme(C,MAP,Y,R){
   var lead="今年是「"+title+"」："+(good?good+"；":"")+(bad?bad:"按原来的节奏推进")+"。";
   return {title:title,lead:lead};
 }
+/* ===== 十年基调：原局使力方向＋大运十年底色＋过渡句，只出一次，不随流年变 =====
+   干支与起止年随大运自动取；喜用/偏重两档按大运地支十年主气＋大运引动结果切换；
+   喜用档除正印用定稿句外，按当步引动十神取现有 AREA_STAR.good 句，不新增文案 */
+function natalBaseLine(C){
+  var yx=AREA_ELEM[C.yong];
+  var yongTou=C.gans.some(function(g,i){ return i!==2&&GAN_ELEM[g]===C.yong; });
+  var yongRoot=C.zhis.some(function(z){ return zhiEle(z)===C.yong||HIDDEN[z].some(function(h){ return GAN_ELEM[h[0]]===C.yong&&h[1]>=0.3; }); });
+  var head="最适合你使力的方向是"+(yx?"「"+yx.short+"」":"");
+  if(!(yongRoot||yongTou)) head+="，根底不深，单靠它不够，要多借外力";
+  var body=C.score>=55?"扛事的底子厚，重活接得住":
+    (C.score>=45?"扛事的底子中等，稳着来能接住":"扛事的底子偏薄，硬扛不如找人搭手");
+  return head+(head.indexOf("，")>=0?"。":"，")+body+"。";
+}
+function decadeTone(C,MAP){
+  var dy=MAP&&MAP.dy,first=natalBaseLine(C);
+  if(!dy||dy.gan==null||dy.zhi==null) return first+"接下来，看今年的运程。";
+  var dyName=GAN[dy.gan]+ZHI[dy.zhi];
+  var y0=dy.startDate?dy.startDate.y:null,y1=dy.endDate?dy.endDate.y:null;
+  var span=(y0!=null&&y1!=null)?("（"+y0+"-"+y1+"）"):"";
+  var fav=[C.yong].concat(C.xi),gEl=GAN_ELEM[dy.gan],zEl=zhiEle(dy.zhi);
+  var th=dayunTheme(C,dy.gan,dy.zhi)||[];
+  var goodCnt=th.filter(function(x){ return x.pol==="good"; }).length;
+  var badCnt=th.filter(function(x){ return x.pol==="bad"; }).length;
+  var zFav=fav.indexOf(zEl)>=0,zJi=C.ji.indexOf(zEl)>=0,gFav=fav.indexOf(gEl)>=0;
+  var isFav=zFav?(badCnt===0):(zJi?false:(gFav&&badCnt===0));
+  var mid;
+  if(isFav){
+    var star=(th[0]&&th[0].pol==="good")?th[0].star:null;
+    var good=star&&AREA_STAR[star]&&AREA_STAR[star].good?AREA_STAR[star].good:(AREA_ELEM[fav[0]]?AREA_ELEM[fav[0]].why:"");
+    var tail=(star==="正印")
+      ?"这十年适合借学习进修、证照资质与身边人的背书往上走，比单靠自己硬扛更省力。"
+      :("这十年"+good+"，比单靠自己硬扛更省力。");
+    mid="步入"+dyName+"大运"+span+"，"+tail;
+  } else {
+    mid="步入"+dyName+"大运"+span+"，这十年事务与责任比前些年重，也多耗心力，宜先稳住根基，把手头的事做扎实，不宜急着铺开或硬接超出分量的担子。";
+  }
+  return first+mid+"接下来，看今年的运程。";
+}
+var SCENE_CAREER={
+  good:"打工一族可凭出色表现获上司赏识，权责可望提升；从商及自行接活者宜把握手头机会，要事优先落实，避免精力分散。",
+  flat:"打工一族先稳住现有岗位，表现获得认可以后再争取加担子；从商及自行接活者宜多听各方意见，补齐薄弱一环再图扩展，不宜急进。",
+  bad:"打工一族谨守本职，不宜硬接职责范围以外的任务；从商及自行接活者宜多借外部助力，先把根基打稳，暂缓扩张，以免事倍功半。"
+};
+var SCENE_WEALTH_PAIR="打工一族可凭工作表现争取薪酬加幅；从商及自行接活者宜先将分账与权责说清，再洽谈合作，以免日后起争执。";
+var SCENE_WEALTH_PLAIN="合伙的分账要先说清，别把人情和账混在一起。";
+function appendScene(k,g){
+  if(!g||!g.trig||!g.items||!g.items.length) return;
+  var scene="";
+  if(k==="career") scene=SCENE_CAREER[g.pol==="good"?"good":(g.pol==="warn"?"bad":"flat")];
+  else if(k==="wealth"){
+    scene=g.items.some(function(v){ return ["比肩","劫财"].indexOf(v.star)>=0; })?SCENE_WEALTH_PAIR:SCENE_WEALTH_PLAIN;
+  }
+  if(scene) g.scene=scene;
+}
 /* ===== 关键时段：节气月干支对原局的冲合与五行，挑 3–4 个可出手 / 要稳住 / 要养护的窗口 ===== */
 var WIN_CARE={
   "木":"肝和眼睛容易累的一段，少熬夜少喝酒，久坐起来动一动。",
@@ -1878,9 +1932,9 @@ function buildYearReport(C,DY,MAP,Y,sex){
     gr.pol=(bd&&!gd)?"warn":((gd&&!bd)?"good":"flat");
     delete gr._seen;
   });
-  /* 四个方面全部写出：先给原局＋大运的底盘，再看流年引没引动。
-     有引动的挂上原有条目（trig=true）；没引动的只出底盘与「今年没有额外引动」一句 */
-  var bases={wealth:baseWealth(C,MAP),career:baseCareer(C,MAP),love:baseLove(C,MAP,sex),health:baseHealth(C,MAP)};
+  /* 四个方面只写当年运程：原局与大运收拢到开头十年基调，底盘不再逐方面重复；
+     有引动的挂上原有条目（trig=true），分人群做法迁到当年条目末尾；没引动的只出 flow 兜底句 */
+  var bases={wealth:"",career:"",love:"",health:""};
   var outGroups=[];
   ASPECT_ORDER.forEach(function(k){
     var g=gmap[k]||null,has=false;
@@ -1895,6 +1949,7 @@ function buildYearReport(C,DY,MAP,Y,sex){
     outGroups.push(g);
   });
   groups=outGroups;
+  ASPECT_ORDER.forEach(function(k){ appendScene(k,gmap[k]); });
   var first=items[0],starKey=impacts.length?impacts[0].star:"",star=starKey?(AREA_STAR[starKey]||AREA_SELF):null;
   var hud=[{k:"本年状态",v:g.label},{k:"副本难度",v:g.diff},{k:"推荐打法",v:g.play}];
   var event={items:items,groups:groups,health:health,gong:first.gong,scene:first.scene,home:first.home,people:first.people,
@@ -1934,7 +1989,7 @@ function buildYearReport(C,DY,MAP,Y,sex){
   else guide.push({k:"稳节奏",t:"把大目标拆成季度小步，做完一件就及时收口。"});
   var theme=yearTheme(C,MAP,Y,{buffs:buffs,warns:warns,health:health,toneKey:tone});
   var windows=keyWindows(C,DY,MAP,Y,{health:health});
-  return {tone:g.label,toneKey:tone,sub:g.sub,hud:hud,lead:theme.lead,title:theme.title,event:event,
+  return {tone:g.label,toneKey:tone,sub:g.sub,hud:hud,decade:decadeTone(C,MAP),lead:theme.lead,title:theme.title,event:event,
     buffs:buffs,warns:warns,guide:guide,health:health,windows:windows,
     meta:{year:MAP.year,score:Y.score,diff:g.diff,play:g.play}};
 }
@@ -1942,7 +1997,7 @@ if(typeof module!=="undefined"&&module.exports) module.exports={
   GAN,ZHI,GAN_ELEM,YANG,ZHI_MAIN,HIDDEN,LIUHE,LIUCHONG,LIUHAI,SANHE,SANHUI,XING3,ZIXING,ELEM,W,ZW,
   GONG,GONG_FULL,GONG_HOME,JIE_LON,JIE_NAME,JIE_ZHI,AREA_ELEM,AREA_STAR,AREA_DIR,DIR_NONE,AREA_POS,TONE_GAME,AREA_SELF,IMP_SHAPE,XINGP,
   ASPECT_ORDER,ASPECT_NAME,ASPECT_STAR,ASPECT_VIEW,aspectsOf,aspectViewOf,HEALTH_TAG,HEALTH_TXT,HBODY,healthOfYear,rescueOf,heHuaElem,beHuaStem,heHuaOK,dayunTheme,mainOf,juTrisOf,juBroken,juChongState,POSW,shenSunFor,
-  ei,elemAfter,signedPair,pair,zhiEle,huaOf,tenGod,jdn,sunLon,termJD,birthJD,jdToDate,bazi,yearGZ,dayunFull,mapYear,ruyiAnalyze,ruyiYear,howOfEvent,howOfImpact,buildImpacts,elemOfStar,yearElemSig,MU_ZHI,PEACH_BY,HEALTH_SYS,elementPower,tgWeight,baseWealth,baseLove,baseCareer,baseHealth,flowWealth,flowLove,flowCareer,flowHealth,monthGZList,yearTheme,keyWindows,haiOfYear,WIN_CARE,buildYearReport
+  ei,elemAfter,signedPair,pair,zhiEle,huaOf,tenGod,jdn,sunLon,termJD,birthJD,jdToDate,bazi,yearGZ,dayunFull,mapYear,ruyiAnalyze,ruyiYear,howOfEvent,howOfImpact,buildImpacts,elemOfStar,yearElemSig,MU_ZHI,PEACH_BY,HEALTH_SYS,elementPower,tgWeight,baseWealth,baseLove,baseCareer,baseHealth,flowWealth,flowLove,flowCareer,flowHealth,monthGZList,yearTheme,natalBaseLine,decadeTone,keyWindows,haiOfYear,WIN_CARE,buildYearReport
 };
 
 /* ============ 交互与渲染（v2：一次卡密 = 一个生辰的一个年份 + 年度档案） ============ */
@@ -2048,7 +2103,7 @@ function recObj(rec){ return {M:{year:rec.year},Y:null,R:rec}; }
 function saveCurrent(code){
   var R=LAST.out.R,year=LAST.out.M.year,fp=birthFp(),b=LAST.birth;
   var rec={fp:fp,birth:{y:b.y,mo:b.mo,d:b.d,h:b.h,mi:b.mi,g:gender},year:year,
-    tone:R.tone,toneKey:R.toneKey,sub:R.sub,hud:R.hud,lead:R.lead,title:R.title,event:R.event,
+    tone:R.tone,toneKey:R.toneKey,sub:R.sub,hud:R.hud,decade:R.decade,lead:R.lead,title:R.title,event:R.event,
     buffs:R.buffs,warns:R.warns,guide:R.guide,windows:R.windows,meta:R.meta,
     savedAt:nowStr()};
   var l=archAll(),found=false;
@@ -2136,7 +2191,7 @@ function unlockNewYear(){
   openUnlock(y===null?cur:y);
 }
 /* 一个方面一整段白话：把相关的人、相关的事、方向、怎么来揉成通顺的话，不再分小标题 */
-function evPara(v,idx,total,noLead,noTag){
+function evPara(v,idx,total,noLead,noTag,tail){
   var hs=(v.hows&&v.hows.length)?v.hows:(v.how?[v.how]:[]);
   var s="";
   if(total>1){
@@ -2148,11 +2203,12 @@ function evPara(v,idx,total,noLead,noTag){
   if(v.things) s+="具体到事，是"+v.things+"。";
   if(v.dirs&&v.dirs.length) s+="方向上，可以多想想这几件事："+v.dirs.join("、")+"。";
   if(hs.length) s+=hs.join("");
+  if(tail) s+=tail;
   return s;
 }
 function healthPara(x){ return x.t||("今年身体上要留意"+x.tag+"这一路，照平时的养护习惯来就好。"); }
-function evItemHtml(it,idx,total,noTag){
-  return '<p class="evp">'+esc(evPara(it,idx||0,total||1,false,noTag))+'</p>';
+function evItemHtml(it,idx,total,noTag,tail){
+  return '<p class="evp">'+esc(evPara(it,idx||0,total||1,false,noTag,tail))+'</p>';
 }
 function polText(p){ return {good:"加分",bad:"留意",warn:"留意",flat:"平稳"}[p]||""; }
 function eventGroups(E){ return (E&&E.groups&&E.groups.length)?E.groups:null; }
@@ -2208,6 +2264,7 @@ function renderYear(){
     '<div class="axis" style="margin-top:14px">'+
       R.hud.map(function(x){return '<div><span>'+x.k+'</span><b>'+esc(x.v)+'</b></div>';}).join("")+
     '</div>'+
+    (R.decade?'<p class="lead" style="margin-top:14px">基调：'+esc(R.decade)+'</p>':'')+
     '<p class="lead" style="margin-top:14px">'+esc(R.lead)+'</p>'+
     '<div class="yearbar">'+yearChips(M.year)+'</div>'+
     '<div class="yearhint">已解锁的年份可以回头看；带锁的年份点开需要用新卡密解锁。</div>'+
@@ -2223,7 +2280,7 @@ function renderYear(){
       if(g.key==="health"){
         inner+=(g.health&&g.health.length?healthHtml(g.health):"");
       } else if(g.items&&g.items.length){
-        inner+=g.items.map(function(v,i){ return evItemHtml(v,i,g.items.length,g.key==="love"); }).join("");
+        inner+=g.items.map(function(v,i){ return evItemHtml(v,i,g.items.length,g.key==="love",i===g.items.length-1?g.scene:""); }).join("");
       }
       return '<div class="asp"><div class="asphead"><span class="aspn">'+esc(g.name)+'</span>'+
         (g.trig!==false&&polTxt?'<span class="evpol '+g.pol+'">'+polTxt+'</span>':'')+'</div>'+inner+'</div>';
@@ -2255,7 +2312,7 @@ function renderYear(){
   H+='<button class="btn" onclick="unlockNewYear()">解 锁 新 的 年 份 · 用 新 卡 密</button>'+
     '<button class="btn ghost" onclick="showArch()">我 的 年 度 档 案（'+mine.length+' 份）</button>'+
     '<div class="r-unlocked" id="r-unlocked-note" style="display:block">本设备已解锁 '+yrs.join("、")+' · 随时可回看</div>'+
-    '<div class="disc">仅供传统文化研习与自我探索参考，不作具体人事断言，<br>不用于断寿限、判生死、医疗或投资决策。<br>版本 v4.16</div>';
+    '<div class="disc">仅供传统文化研习与自我探索参考，不作具体人事断言，<br>不用于断寿限、判生死、医疗或投资决策。<br>版本 v4.18</div>';
   body.innerHTML=H;
 }
 
@@ -2272,6 +2329,7 @@ function archDetail(r){
   function para(t){ return '<p class="apara">'+esc(t).replace(/\n/g,"<br>")+'</p>'; }
   var h="";
   h+=row("生辰",esc(birthTxt(b)));
+  if(r.decade) h+=row("基调",esc(r.decade));
   h+=row("评级",esc(r.tone+"（"+r.sub+"）　难度 "+(r.meta?r.meta.diff:"")+"　打法 "+(r.meta?r.meta.play:"")));
   if(GRP){
     GRP.forEach(function(g){
@@ -2281,7 +2339,7 @@ function archDetail(r){
       if(g.key==="health"){
         (g.health||[]).forEach(function(x){ h+=para(healthPara(x)); });
       } else if(g.items&&g.items.length){
-        g.items.forEach(function(v,i){ h+=para(evPara(v,i,g.items.length,false,g.key==="love")); });
+        g.items.forEach(function(v,i){ h+=para(evPara(v,i,g.items.length,false,g.key==="love",i===g.items.length-1?g.scene:"")); });
       }
       h+='</div>';
     });
@@ -2333,6 +2391,7 @@ function archCopy(fp,year){
   var r=recOf(fp,year); if(!r)return;
   var E=r.event||{},b=r.birth,ITS=eventItems(E),GRP=normGroups(E);
   var lines=["【地球online · 流年攻略】"+r.year+" 年","生辰："+birthTxt(b),"评级："+r.tone+"（"+r.sub+"）"];
+  if(r.decade) lines.push("基调："+r.decade);
   if(r.lead) lines.push(r.lead);
   if(GRP){
     GRP.forEach(function(g){
@@ -2343,7 +2402,7 @@ function archCopy(fp,year){
       if(g.key==="health"){
         (g.health||[]).forEach(function(x){ lines.push(healthPara(x)); });
       } else if(g.items&&g.items.length){
-        g.items.forEach(function(v,i){ lines.push(evPara(v,i,g.items.length,false,g.key==="love")); });
+        g.items.forEach(function(v,i){ lines.push(evPara(v,i,g.items.length,false,g.key==="love",i===g.items.length-1?g.scene:"")); });
       }
       lines.push("");
     });
@@ -2449,7 +2508,7 @@ function makePoster(){
   c.fillStyle="#5E547A"; c.font="19px sans-serif";
   var posterTxt="";
   if(P0) posterTxt=evPara(P0,0,PG?PG.items.length:1,true,PG&&PG.key==="love");
-  else if(GRP){ for(var g2=0;g2<GRP.length;g2++){ if(GRP[g2].base){ posterTxt=GRP[g2].base; break; } } }
+  else if(GRP){ for(var g2=0;g2<GRP.length;g2++){ if(GRP[g2].flow){ posterTxt=GRP[g2].flow.replace(/\n/g," "); break; } } }
   y=wrapText(c,posterTxt,80,y,590,29,6)+16;
   c.fillStyle="#B0569B"; c.font="800 22px sans-serif"; c.fillText("加 分 / 留 意",80,y); y+=32;
   c.fillStyle="#5E547A"; c.font="20px sans-serif";
