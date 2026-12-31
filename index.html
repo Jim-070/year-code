@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="version" content="v4.18">
-<meta name="build-date" content="2026-12-30">
+<meta name="version" content="v4.19">
+<meta name="build-date" content="2027-01-01">
 <title>地球online —— 流年攻略</title>
 <style>
   :root{
@@ -192,6 +192,7 @@
   .atag.flat{background:#EFEDF5;color:#827A96;}
   .abody .ak{flex:none;width:62px;color:#B0569B;font-weight:800;font-size:11.5px;padding-top:1px;}
   .abody .av{color:var(--text);flex:1;min-width:0;}
+  .abody .asub{font-size:11.5px;color:var(--sub);}
   /* 档案里的方面块：方面名 + 状态药丸一行，正文一整段白话 */
   .ablk{padding:7px 0 8px;border-bottom:1px dashed rgba(150,120,210,.12);}
   .ablk .arow{border-bottom:none;padding:2px 0;}
@@ -212,7 +213,7 @@
     <div class="pad" style="margin-top:-58px;position:relative;">
       <div class="boot mono">&gt; YEAR QUEST ...</div>
       <h1>地球online<br><span class="h1-sub">—— 流年攻略</span></h1>
-      <div class="ver mono">EARTH ONLINE · ANNUAL GUIDE · v4.18</div>
+      <div class="ver mono">EARTH ONLINE · ANNUAL GUIDE · v4.19</div>
       <p class="desc">选一个年份，看看这局是顺风还是该稳一手：<br>哪方面加分、哪方面要留意。</p>
       <div class="field"><label>出生日期 · BIRTH DATE</label>
         <div class="row"><select id="yy"></select><select id="mm"></select><select id="dd"></select></div></div>
@@ -1665,7 +1666,7 @@ function flowWealth(C,MAP,has){
   return s?s+"。":"";
 }
 function flowLove(C,MAP,sex,has){
-  if(!has) return "已婚：今年感情平稳，日子照常过，家里的事多商量。\n未婚：今年感情一般，缘分急不来，多出门见人，别急着定下来。";
+  if(!has) return "已婚：今年感情平稳，日子照常过，家里的事多商量。\n未婚：今年正缘不显，缘分急不来，多出门社交，别急着定下来。";
   var starEl=sex==="f"?C.controller:C.ctrl;
   var e1=GAN_ELEM[MAP.gan],e2=zhiEle(MAP.zhi),lyZ=MAP.zhi,z=C.zhis[2];
   var peach=[]; [C.zhis[0],C.zhis[2]].forEach(function(z0){ var pz=peachOf(z0); if(peach.indexOf(pz)<0)peach.push(pz); });
@@ -1785,11 +1786,11 @@ function decadeTone(C,MAP){
   return first+mid+"接下来，看今年的运程。";
 }
 var SCENE_CAREER={
-  good:"打工一族可凭出色表现获上司赏识，权责可望提升；从商及自行接活者宜把握手头机会，要事优先落实，避免精力分散。",
-  flat:"打工一族先稳住现有岗位，表现获得认可以后再争取加担子；从商及自行接活者宜多听各方意见，补齐薄弱一环再图扩展，不宜急进。",
-  bad:"打工一族谨守本职，不宜硬接职责范围以外的任务；从商及自行接活者宜多借外部助力，先把根基打稳，暂缓扩张，以免事倍功半。"
+  good:"打工一族可凭出色表现获上司赏识，权责可望提升。从商及自行接活者宜把握手头机会，要事优先落实，避免精力分散。",
+  flat:"打工一族先稳住现有岗位，表现获得认可以后再争取加担子。从商及自行接活者宜多听各方意见，补齐薄弱一环再图扩展，不宜急进。",
+  bad:"打工一族谨守本职，不宜硬接职责范围以外的任务。从商及自行接活者宜多借外部助力，先把根基打稳，暂缓扩张，以免事倍功半。"
 };
-var SCENE_WEALTH_PAIR="打工一族可凭工作表现争取薪酬加幅；从商及自行接活者宜先将分账与权责说清，再洽谈合作，以免日后起争执。";
+var SCENE_WEALTH_PAIR="打工一族可凭工作表现争取薪酬加幅。从商及自行接活者宜先将分账与权责说清，再洽谈合作，以免日后起争执。";
 var SCENE_WEALTH_PLAIN="合伙的分账要先说清，别把人情和账混在一起。";
 function appendScene(k,g){
   if(!g||!g.trig||!g.items||!g.items.length) return;
@@ -2206,9 +2207,16 @@ function evPara(v,idx,total,noLead,noTag,tail){
   if(tail) s+=tail;
   return s;
 }
+/* 按「方向上…／打工一族…／从商及自行接活者…」拆段，段间由 .evp / .apara margin 留白 */
+function evParas(v,idx,total,noLead,noTag,tail){
+  var s=evPara(v,idx,total,noLead,noTag,tail),ps=[],k=s.indexOf("方向上，可以多想想这几件事：");
+  if(k>0){ ps.push(s.slice(0,k)); s=s.slice(k); }
+  s.split(/(?=打工一族|从商及自行接活者)/).forEach(function(p){ if(p) ps.push(p); });
+  return ps.length?ps:[s];
+}
 function healthPara(x){ return x.t||("今年身体上要留意"+x.tag+"这一路，照平时的养护习惯来就好。"); }
 function evItemHtml(it,idx,total,noTag,tail){
-  return '<p class="evp">'+esc(evPara(it,idx||0,total||1,false,noTag,tail))+'</p>';
+  return evParas(it,idx||0,total||1,false,noTag,tail).map(function(p){ return '<p class="evp">'+esc(p)+'</p>'; }).join("");
 }
 function polText(p){ return {good:"加分",bad:"留意",warn:"留意",flat:"平稳"}[p]||""; }
 function eventGroups(E){ return (E&&E.groups&&E.groups.length)?E.groups:null; }
@@ -2312,7 +2320,7 @@ function renderYear(){
   H+='<button class="btn" onclick="unlockNewYear()">解 锁 新 的 年 份 · 用 新 卡 密</button>'+
     '<button class="btn ghost" onclick="showArch()">我 的 年 度 档 案（'+mine.length+' 份）</button>'+
     '<div class="r-unlocked" id="r-unlocked-note" style="display:block">本设备已解锁 '+yrs.join("、")+' · 随时可回看</div>'+
-    '<div class="disc">仅供传统文化研习与自我探索参考，不作具体人事断言，<br>不用于断寿限、判生死、医疗或投资决策。<br>版本 v4.18</div>';
+    '<div class="disc">仅供传统文化研习与自我探索参考，不作具体人事断言，<br>不用于断寿限、判生死、医疗或投资决策。<br>版本 v4.19</div>';
   body.innerHTML=H;
 }
 
@@ -2330,7 +2338,7 @@ function archDetail(r){
   var h="";
   h+=row("生辰",esc(birthTxt(b)));
   if(r.decade) h+=row("基调",esc(r.decade));
-  h+=row("评级",esc(r.tone+"（"+r.sub+"）　难度 "+(r.meta?r.meta.diff:"")+"　打法 "+(r.meta?r.meta.play:"")));
+  h+=row("评级",esc(r.tone+"（"+r.sub+"）")+'<br><span class="asub">难度 '+esc(r.meta?r.meta.diff:"")+'</span><br><span class="asub">打法 '+esc(r.meta?r.meta.play:"")+'</span>');
   if(GRP){
     GRP.forEach(function(g){
       h+='<div class="ablk">'+row(esc(g.name),(g.trig!==false?pill(g.pol):""),"abh");
@@ -2339,14 +2347,14 @@ function archDetail(r){
       if(g.key==="health"){
         (g.health||[]).forEach(function(x){ h+=para(healthPara(x)); });
       } else if(g.items&&g.items.length){
-        g.items.forEach(function(v,i){ h+=para(evPara(v,i,g.items.length,false,g.key==="love",i===g.items.length-1?g.scene:"")); });
+        g.items.forEach(function(v,i){ evParas(v,i,g.items.length,false,g.key==="love",i===g.items.length-1?g.scene:"").forEach(function(p){ h+=para(p); }); });
       }
       h+='</div>';
     });
   } else {
     ITS.forEach(function(it,i,arr){
       var al=aspectsLabel(it);
-      h+='<div class="ablk">'+row(esc(al||"整体"),"","abh")+para(evPara(it,i,arr.length))+'</div>';
+      h+='<div class="ablk">'+row(esc(al||"整体"),"","abh")+evParas(it,i,arr.length).map(para).join("")+'</div>';
     });
     if(r.health&&r.health.length) h+='<div class="ablk">'+row("健康",pill("warn"),"abh")+
       r.health.map(function(x){ return para(healthPara(x)); }).join("")+'</div>';
@@ -2402,7 +2410,7 @@ function archCopy(fp,year){
       if(g.key==="health"){
         (g.health||[]).forEach(function(x){ lines.push(healthPara(x)); });
       } else if(g.items&&g.items.length){
-        g.items.forEach(function(v,i){ lines.push(evPara(v,i,g.items.length,false,g.key==="love",i===g.items.length-1?g.scene:"")); });
+        g.items.forEach(function(v,i){ evParas(v,i,g.items.length,false,g.key==="love",i===g.items.length-1?g.scene:"").forEach(function(p){ lines.push(p); }); });
       }
       lines.push("");
     });
@@ -2410,7 +2418,7 @@ function archCopy(fp,year){
     ITS.forEach(function(it,i,arr){
       var al=aspectsLabel(it);
       lines.push("【"+(al||"整体")+"】");
-      lines.push(evPara(it,i,arr.length,true));
+      evParas(it,i,arr.length,true).forEach(function(p){ lines.push(p); });
     });
     (r.health||[]).forEach(function(x){ lines.push(healthPara(x)); });
     if(ITS.length||(r.health&&r.health.length)) lines.push("");
