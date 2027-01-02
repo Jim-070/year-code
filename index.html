@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="version" content="v4.22">
+<meta name="version" content="v4.23">
 <meta name="build-date" content="2027-01-02">
 <title>地球online —— 流年攻略</title>
 <style>
@@ -217,7 +217,7 @@
     <div class="pad" style="margin-top:-58px;position:relative;">
       <div class="boot mono">&gt; YEAR QUEST ...</div>
       <h1>地球online<br><span class="h1-sub">—— 流年攻略</span></h1>
-      <div class="ver mono">EARTH ONLINE · ANNUAL GUIDE · v4.22</div>
+      <div class="ver mono">EARTH ONLINE · ANNUAL GUIDE · v4.23</div>
       <p class="desc">选一个年份，看看这局是顺风还是该稳一手：<br>哪方面加分、哪方面要留意。</p>
       <div class="field"><label>出生日期 · BIRTH DATE</label>
         <div class="row"><select id="yy"></select><select id="mm"></select><select id="dd"></select></div></div>
@@ -454,15 +454,26 @@ function ruyiAnalyze(gans,zhis){
   var touSha=gans.some(function(g){ return tenGod(dGan,g)==="七杀"; });
   var rootSha=zhis.some(function(z){ return HIDDEN[z].some(function(h){ return tenGod(dGan,h[0])==="七杀"&&h[1]>=0.3; }); });
   var touGuan=gans.some(function(g){ return tenGod(dGan,g)==="正官"; });
-  var cong=false,touYB=gans.some(function(g){ return GAN_ELEM[g]===dE||GAN_ELEM[g]===producer; }),
-    benQi=benRootOf(dE)||benRootOf(producer);
-  if(score<20&&!touYB&&!benQi&&!touGuan&&!rootSha){
+  /* 真从 / 假从（《滴天髓》九步法，与专业版同口径）：只查年月时三干，不含日主自身 */
+  var cong=false,congKind="",touYB=0;
+  [gans[0],gans[1],gans[3]].forEach(function(g){ if(GAN_ELEM[g]===dE||GAN_ELEM[g]===producer) touYB++; });
+  var benQi=benRootOf(dE)||benRootOf(producer);
+  if(score<20){
+    var ybRooted=false;
+    [gans[0],gans[1],gans[3]].forEach(function(g){
+      if(GAN_ELEM[g]!==dE&&GAN_ELEM[g]!==producer)return;
+      zhis.forEach(function(z){ HIDDEN[z].forEach(function(h){ if(GAN_ELEM[h[0]]===GAN_ELEM[g]) ybRooted=true; }); });
+    });
     var weiLeft=false;
     zhis.forEach(function(z,i){ HIDDEN[z].forEach(function(h,j){
       if(j===0)return; var he=GAN_ELEM[h[0]]; if(he!==dE&&he!==producer)return;
       var cleared=zhis.some(function(z2,k){ return k!==i&&(signedPair(z,z2,LIUHE)||signedPair(z,z2,LIUCHONG)); });
       if(!cleared)weiLeft=true; }); });
-    cong=!weiLeft;
+    var hardFrom=((dGan===0||dGan===2)&&weiLeft); /* 甲丙有微根即不从 */
+    if(touYB===0&&!benQi&&!weiLeft) congKind="cong";
+    else if(ybRooted||benQi||hardFrom) congKind="";
+    else congKind="jiaCong";
+    cong=!!congKind;
   }
   var selfSide=[producer,dE],drainSide=[child,ctrl,controller],sumOf=function(a){ return a.reduce(function(s,e){ return s+cnt[e]; },0); },
     sortedE=ELEM.slice().sort(function(a,b){ return cnt[b]-cnt[a]; }),
@@ -502,22 +513,26 @@ function ruyiAnalyze(gans,zhis){
   }
   if(!yong&&!cong){ var pool=score<50?selfSide:drainSide,pick=pool.slice().sort(function(a,b){ return cnt[b]-cnt[a]; })[0];
     yong=pick; via="扶抑兜底"; yongNote="取"+pick+"调其偏"; }
-  if(cong){ yong=drainSide.slice().sort(function(a,b){ return cnt[b]-cnt[a]; })[0]; via="从势"; yongNote="顺所从之旺神"; }
+  if(cong){ yong=drainSide.slice().sort(function(a,b){ return cnt[b]-cnt[a]; })[0]; via=congKind==="jiaCong"?"假从顺势":"从势"; yongNote="顺所从之旺神"; }
   var shengYong=elemAfter(yong,4),keYong=elemAfter(yong,3),
     tiao=(zhis[1]===11||zhis[1]===0||zhis[1]===1)?"火":((zhis[1]===5||zhis[1]===6||zhis[1]===7)?"水":""),
     xi=[];
   if(shengYong!==bing&&(rootOf(shengYong)||touOf(shengYong))) xi.push(shengYong);
   if(tiao&&tiao!==yong&&tiao!==bing&&xi.indexOf(tiao)<0&&(rootOf(tiao)||touOf(tiao))) xi.push(tiao);
   var ji=jiCamp.slice();
-  [bing,keYong].forEach(function(e){ if(e&&e!==yong&&ji.indexOf(e)<0) ji.push(e); });
-  if(cong){ xi=selfSide.slice(); ji=[yong]; }
-  xi=xi.filter(function(e){ return e&&e!==yong&&e!==bing; });
-  ji=ji.filter(function(e){ return e&&e!==yong&&xi.indexOf(e)<0; });
+  if(cong){
+    /* 从格顺旺神：喜所从（食伤·财·官杀），忌印比（帮身），与正格相反 */
+    xi=drainSide.slice(); ji=selfSide.slice();
+  } else {
+    [bing,keYong].forEach(function(e){ if(e&&e!==yong&&ji.indexOf(e)<0) ji.push(e); });
+    xi=xi.filter(function(e){ return e&&e!==yong&&e!==bing; });
+    ji=ji.filter(function(e){ return e&&e!==yong&&xi.indexOf(e)<0; });
+  }
   xi=xi.filter(function(e,i){ return xi.indexOf(e)===i; });
   ji=ji.filter(function(e,i){ return ji.indexOf(e)===i; });
   if(!ji.length){ var cand=ELEM.filter(function(e){ return e!==yong&&xi.indexOf(e)<0; });
     if(cand.length) ji=[cand.sort(function(a,b){ return cnt[a]-cnt[b]; })[0]]; }
-  return {score:score,lv:lv,cong:cong,juE:juE,juKind:juKind,cnt:cnt,gans:gans,zhis:zhis,
+  return {score:score,lv:lv,cong:cong,congKind:congKind,juE:juE,juKind:juKind,cnt:cnt,gans:gans,zhis:zhis,
     dGan:dGan,dE:dE,producer:producer,child:child,ctrl:ctrl,controller:controller,mE:mE,
     jiCamp:jiCamp,bing:bing,yong:yong,via:via,yongNote:yongNote,xi:xi,ji:ji,
     yongTou:touOf(yong),yongRoot:rootOf(yong),
@@ -2595,7 +2610,7 @@ function renderYear(){
   H+='<button class="btn" onclick="unlockNewYear()">解 锁 新 的 年 份 · 用 新 卡 密</button>'+
     '<button class="btn ghost" onclick="showArch()">我 的 年 度 档 案（'+mine.length+' 份）</button>'+
     '<div class="r-unlocked" id="r-unlocked-note" style="display:block">本设备已解锁 '+yrs.join("、")+' · 随时可回看</div>'+
-    '<div class="disc">仅供传统文化研习与自我探索参考，不作具体人事断言，<br>不用于断寿限、判生死、医疗或投资决策。<br>版本 v4.22</div>';
+    '<div class="disc">仅供传统文化研习与自我探索参考，不作具体人事断言，<br>不用于断寿限、判生死、医疗或投资决策。<br>版本 v4.23</div>';
   body.innerHTML=H;
 }
 
