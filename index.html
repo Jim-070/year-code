@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="version" content="v4.20">
+<meta name="version" content="v4.22">
 <meta name="build-date" content="2027-01-02">
 <title>地球online —— 流年攻略</title>
 <style>
@@ -217,7 +217,7 @@
     <div class="pad" style="margin-top:-58px;position:relative;">
       <div class="boot mono">&gt; YEAR QUEST ...</div>
       <h1>地球online<br><span class="h1-sub">—— 流年攻略</span></h1>
-      <div class="ver mono">EARTH ONLINE · ANNUAL GUIDE · v4.20</div>
+      <div class="ver mono">EARTH ONLINE · ANNUAL GUIDE · v4.22</div>
       <p class="desc">选一个年份，看看这局是顺风还是该稳一手：<br>哪方面加分、哪方面要留意。</p>
       <div class="field"><label>出生日期 · BIRTH DATE</label>
         <div class="row"><select id="yy"></select><select id="mm"></select><select id="dd"></select></div></div>
@@ -1263,16 +1263,16 @@ var TONE_GAME={
   "留意":{label:"防守局",sub:"收着打 · 守住基本盘",diff:"偏高",play:"稳守待机",bar:2,
     lead:"这一年打「防守局」：守稳钱、事和精力比急着开新盘更要紧。"}
 };
-function howOfEvent(Y,tone,main){
+function howOfEvent(Y,tone,main,kid){
   var t=Y.trigger||"",how=[],kind="";
-  if(t.indexOf("旧字引爆")>=0) how.push("老关系或旧账被重新翻出来");
+  if(t.indexOf("旧字引爆")>=0) how.push(kid?"之前的事或老朋友又回到眼前":"老关系或旧账被重新翻出来");
   else if(t.indexOf("新字来犯")>=0) how.push("新冒出的人或事主动找上门");
   else if(main) how.push("几件事汇到一处，集中在这一件上");
   var byType={};
   Y.lines.forEach(function(l){ byType[l.t]=(byType[l.t]||0)+1; });
   var order=["冲","局","合","根","刑","害"];
   for(var i=0;i<order.length;i++){ if(byType[order[i]]){ kind=order[i]; break; } }
-  var shape=IMP_SHAPE;
+  var shape=kid?KID_IMP_SHAPE:IMP_SHAPE;
   if(shape[kind]) how.push(shape[kind]);
   if(!how.length) how.push("按常规节奏自然推进，没有激烈的推拉");
   how.push(tone==="得力"?"整体推你一把，顺势接住就好":(tone==="留意"?"整体要你多费心力，硬碰不如缓一缓":"力度不大，按常规处理"));
@@ -1293,16 +1293,18 @@ var IMP_SHAPE={
 };
 var AREA_SELF={n:"精力底气",things:"担事会比平时吃力，状态容易绷紧",risk:"担事会比平时吃力，状态容易绷紧",
   act:"重要决定留一晚复核，日程别排满，留出缓冲。"};
-function howOfImpact(kind,tone,pol){
-  if(IMP_SHAPE[kind]) return IMP_SHAPE[kind]+"。";
+function howOfImpact(kind,tone,pol,kid){
+  var sp=kid?KID_IMP_SHAPE:IMP_SHAPE;
+  if(sp[kind]) return sp[kind]+"。";
   var p=pol||(tone==="得力"?"good":(tone==="留意"?"bad":"flat"));
   return (p==="good"?"整体推你一把，顺势接住就好":(p==="bad"?"整体要你多费心力，硬碰不如缓一缓":"力度不大，按常规处理"))+"。";
 }
-function impactItem(imp,tone){
-  var pi=imp.pi,pos=AREA_POS[GONG[pi]]||AREA_POS["日"];
-  var self=imp.star==="元气",st=self?AREA_SELF:(AREA_STAR[imp.star]||AREA_SELF);
+function impactItem(imp,tone,kid){
+  var pi=imp.pi,pos=(kid?KID_AREA_POS:AREA_POS)[GONG[pi]]||(kid?KID_AREA_POS:AREA_POS)["日"];
+  var self=imp.star==="元气",P_STAR=kid?KID_AREA_STAR:AREA_STAR,P_SELF=kid?KID_AREA_SELF:AREA_SELF;
+  var st=self?P_SELF:(P_STAR[imp.star]||P_SELF);
   var ppl=pos.people,extra="";
-  if(!self){
+  if(!self&&!kid){
     if(st.n==="稳定收入"||st.n==="额外机会") extra="客户或钱款往来对象";
     else if(st.n==="职责规矩"||st.n==="硬任务压力"||st.n==="表达发言")
       extra=ppl.indexOf("上级")>=0?"": "上级或掌规则的一方";
@@ -1312,10 +1314,10 @@ function impactItem(imp,tone){
     else if(st.n==="作品产出"&&pos.gong!=="自身线") extra="看成果的人与合作方";
     if(extra) ppl+="、"+extra;
   }
-  var how=howOfImpact(imp.kind,tone,imp.pol);
+  var how=howOfImpact(imp.kind,tone,imp.pol,kid);
   if(imp.cert) how+="这是今年最该留意的一处。";
   return {gong:pos.gong,scene:pos.scene,home:pos.home,people:ppl,things:st.things,
-    dirs:self?DIR_NONE:(AREA_DIR[imp.star]||DIR_NONE),how:how,
+    dirs:self?DIR_NONE:((kid?KID_AREA_DIR:AREA_DIR)[imp.star]||DIR_NONE),how:how,
     star:imp.star,tag:st.n,kind:imp.kind,pi:imp.pi,pol:imp.pol||"flat",cert:!!imp.cert,hurt:imp.hurt||[]};
 }
 var ASPECT_ORDER=["wealth","career","love","health"];
@@ -1390,9 +1392,9 @@ function aspectsOf(it,sex){
   return a;
 }
 /* 把一条引动翻译成某一方面自己的说法：按 ASPECT_VIEW 取该方面的人/事/方向（健康不再走这里，由 healthOfYear 单独算） */
-function aspectViewOf(k,it){
+function aspectViewOf(k,it,kid){
   if(k==="health") return {tag:it.tag,kind:it.kind,pol:it.pol,star:it.star,pi:it.pi};
-  var t=(ASPECT_VIEW[k]||{})[it.star]||null;
+  var t=((kid?KID_ASPECT_VIEW:ASPECT_VIEW)[k]||{})[it.star]||null;
   return {tag:it.tag,kind:it.kind,pol:it.pol,star:it.star,pi:it.pi,
     people:t?t.people:it.people,things:t?t.things:it.things,dirs:t?t.dirs:it.dirs,how:it.how,cert:!!it.cert};
 }
@@ -1403,7 +1405,7 @@ function aspectViewOf(k,it){
 var HBODY=["头面、颈项","胸肩、上焦","腰腹、肠胃","腿脚、腰以下"];
 var HWHY={over:"偏旺",冲:"受冲",刑:"受刑",合:"被合住",害:"受暗损"};
 var HSEV={冲:3,刑:2,合:1.5,害:1};
-function healthOfYear(C,M){
+function healthOfYear(C,M,kid){
   var w={},add={}; ELEM.forEach(function(e){ w[e]=C.cnt[e]||0; add[e]=0; });
   function put(e,v){ if(!e)return; w[e]+=v; add[e]+=v; }
   put(GAN_ELEM[M.dy.gan],0.8);
@@ -1447,7 +1449,7 @@ function healthOfYear(C,M){
   out.sort(function(a,b){ return b.pri-a.pri; });
   return out.slice(0,2).map(function(o){
     var line=o.e+"气"+HWHY[o.why]+(o.loc?"（"+o.loc+"）":"");
-    return {e:o.e,tag:HEALTH_TAG[o.e],why:line,line:line,kind:HWHY[o.why],loc:o.loc,t:HEALTH_TXT[o.e]};
+    return {e:o.e,tag:HEALTH_TAG[o.e],why:line,line:line,kind:HWHY[o.why],loc:o.loc,t:(kid?KID_HEALTH_TXT:HEALTH_TXT)[o.e]};
   });
 }
 var HEALTH_TAG={"木":"肝胆","火":"心血管","土":"脾胃","金":"呼吸","水":"肾与水"};
@@ -1654,7 +1656,22 @@ function baseHealth(C,MAP){
   return s1+s2+s3;
 }
 
-function flowWealth(C,MAP,has){
+function flowWealth(C,MAP,has,kid){
+  if(kid){
+    if(!has){
+      var wk=elementPower(C,MAP&&MAP.dy?MAP.dy.gan:null,MAP&&MAP.dy?MAP.dy.zhi:null),ck=wk[C.ctrl];
+      return (ck>=0.8&&C.score>=45)?"今年心愿和零花都平稳，想要的按需安排就好。":"今年想要的东西多，零花按家里的节奏来最稳妥。";
+    }
+    var ke1=GAN_ELEM[MAP.gan],ke2=zhiEle(MAP.zhi),ks="";
+    var kku=ZHI.indexOf(MU_ZHI[C.ctrl]);
+    if(ke1===C.ctrl||ke2===C.ctrl) ks="今年想要的东西和能得到的零花比平时多，和家里说清怎么用";
+    else if(ke1===C.child||ke2===C.child) ks="今年靠好好完成作业、拿出作品换来想要的玩具和玩乐更顺";
+    else if(ke1===C.dE||ke2===C.dE) ks="今年和同学一起玩、换东西的时候变多，谁出什么先讲明白";
+    else if(C.zhis.indexOf(kku)>=0&&(MAP.zhi===kku||pair(MAP.zhi,kku,LIUCHONG))) ks="今年零花进出频繁，到手快花得也快，想留的单独放好";
+    else if(C.zhis.indexOf(kku)>=0&&pair(MAP.zhi,kku,LIUHE)) ks="今年零花存得住，想买什么提前和家里商量";
+    else if(ke1===C.producer||ke2===C.producer) ks="今年书本资料和家里支持更明显，把基础打稳再谈想要的";
+    return ks?ks+"。":"";
+  }
   if(!has){
     var w=elementPower(C,MAP&&MAP.dy?MAP.dy.gan:null,MAP&&MAP.dy?MAP.dy.zhi:null),cai=w[C.ctrl];
     return (cai>=0.8&&C.score>=45)?"今年财运平稳，按平常的节奏走就好。":"今年财运一般，稳住手里的最要紧。";
@@ -1669,7 +1686,22 @@ function flowWealth(C,MAP,has){
   else if(e1===C.producer||e2===C.producer) s="今年平台、资历和证照的事更显眼，稳中取财";
   return s?s+"。":"";
 }
-function flowLove(C,MAP,sex,has){
+function flowLove(C,MAP,sex,has,kid){
+  if(kid){
+    if(!has) return "今年和同学相处平稳，朋友缘慢慢来，投缘的多一起玩，有小别扭别攒着。";
+    var kse=sex==="f"?C.controller:C.ctrl;
+    var ke1=GAN_ELEM[MAP.gan],ke2=zhiEle(MAP.zhi),klyZ=MAP.zhi,kz=C.zhis[2],ks="";
+    var kpeach=[]; [C.zhis[0],C.zhis[2]].forEach(function(z0){ var pz=peachOf(z0); if(kpeach.indexOf(pz)<0)kpeach.push(pz); });
+    var khong=(3-C.zhis[0]+12)%12,ktian=(khong+6)%12;
+    if(ke1===kse||ke2===kse) ks="今年新朋友和一起玩的机会比平时多";
+    else if(pair(klyZ,kz,LIUCHONG)) ks="今年和小伙伴容易闹点别扭，或换同桌换圈子，别急着较劲";
+    else if(pair(klyZ,kz,LIUHE)) ks="今年容易和同学走近，约着一起做事、一起玩";
+    else if(pair(klyZ,kz,XINGP)) ks="今年相处需要多磨合，话别攒着";
+    else if(kpeach.indexOf(klyZ)>=0) ks="今年邀约多、人缘热闹，一起玩也要分个亲疏";
+    else if(klyZ===khong||klyZ===ktian) ks="今年被同学老师认可、被推着露脸的机会比平时好";
+    else if(pair(klyZ,kz,LIUHAI)) ks="今年小误会别攒着，也别往心里去";
+    return ks?ks+"。":"";
+  }
   if(!has) return "已婚：今年感情平稳，日子照常过，家里的事多商量。\n未婚：今年正缘不显，缘分急不来，多出门社交，别急着定下来。";
   var starEl=sex==="f"?C.controller:C.ctrl;
   var e1=GAN_ELEM[MAP.gan],e2=zhiEle(MAP.zhi),lyZ=MAP.zhi,z=C.zhis[2];
@@ -1685,7 +1717,22 @@ function flowLove(C,MAP,sex,has){
   else if(pair(lyZ,z,LIUHAI)) s="今年小情绪和小误会别攒着，也别往心里去";
   return s?s+"。":"";
 }
-function flowCareer(C,MAP,Y,has){
+function flowCareer(C,MAP,Y,has,kid){
+  if(kid){
+    if(!has) return "今年学业平稳，按原来的节奏听课、写作业就好。";
+    var kyong=C.yong,kfav=[kyong].concat(C.xi),kji=C.ji;
+    var ke1=GAN_ELEM[MAP.gan],ke2=zhiEle(MAP.zhi),kmain=Y&&Y.mainObj,khurt=false;
+    ((Y&&Y.impacts)||[]).forEach(function(it){ if(it.hurt&&it.hurt.indexOf(kyong)>=0) khurt=true; });
+    var kjuE=kmain?kmain.e:"",ks="";
+    var kg1=kfav.indexOf(ke1)>=0,kg2=kfav.indexOf(ke2)>=0,kb1=kji.indexOf(ke1)>=0,kb2=kji.indexOf(ke2)>=0;
+    if(khurt) ks="今年课业容易有临时加派或考试挤在一块，要紧的安排多留个后手";
+    else if(kjuE&&kfav.indexOf(kjuE)>=0) ks="今年学习容易见成效，该报名、该争取的主动争取";
+    else if(kjuE&&kji.indexOf(kjuE)>=0) ks="今年容易被科目拖住节奏，别硬顶，先保住主科";
+    else if((kg1||kg2)&&(kb1||kb2)) ks="今年一边有进步、一边有消耗，抓重点别铺太开";
+    else if(kg1||kg2) ks="今年有老师同学帮衬，不懂的多问、该争取的主动一点";
+    else if(kb1||kb2) ks="今年费神偏多，稳着来，别硬碰";
+    return ks?ks+"。":"";
+  }
   if(!has) return "今年事业平稳，按原来的节奏推进就好。";
   var yong=C.yong,fav=[yong].concat(C.xi),ji=C.ji;
   var e1=GAN_ELEM[MAP.gan],e2=zhiEle(MAP.zhi),main=Y&&Y.mainObj;
@@ -1726,7 +1773,7 @@ function monthGZList(year){
   return out;
 }
 /* ===== 年度主题句：按当年成局、冲刑与五行定一句，避免逐年雷同 ===== */
-function yearTheme(C,MAP,Y,R){
+function yearTheme(C,MAP,Y,R,kid){
   var main=Y.mainObj,fav=[C.yong].concat(C.xi),ji=C.ji;
   var lyE=(MAP&&MAP.gan!=null)?GAN_ELEM[MAP.gan]:"",lzE=(MAP&&MAP.zhi!=null)?zhiEle(MAP.zhi):"";
   var title="";
@@ -1735,6 +1782,20 @@ function yearTheme(C,MAP,Y,R){
   var hasHai=(R.warns||[]).some(function(w){ return w.tag==="闲言"; });
   var hasXing=(Y.marks||[]).some(function(m){ return m.n==="自刑"||m.n==="三刑齐"; });
   var lyStar=(MAP&&MAP.gan!=null)?tenGod(C.dGan,MAP.gan):"";
+  if(kid){
+    var K=KID_THEME_TITLE;
+    if(hasHai) title=K.hai;
+    else if(lyStar==="比肩"||lyStar==="劫财") title=K.peer;
+    else if(lyE==="火"||lzE==="火"||(R.health&&R.health.length&&R.health[0].e==="火")) title=K.fire;
+    else if(hasXing) title=K.xing;
+    else if(main&&vOf(main.e)<0) title=K.badMain;
+    else if(main&&vOf(main.e)>0) title=K.goodMain;
+    else if(lyE==="木"||lzE==="木") title=K.wood;
+    else if(lyE==="土"||lzE==="土") title=K.earth;
+    else if(lyE==="金"||lzE==="金") title=K.metal;
+    else if(lyE==="水"||lzE==="水") title=K.water;
+    if(!title) title=R.toneKey==="得力"?K.good:(R.toneKey==="留意"?K.bad:K.flat);
+  } else
   if(hasHai) title="低调行事，慎防口舌";
   else if(lyStar==="比肩"||lyStar==="劫财") title="合力成事，分账宜先";
   else if(lyE==="火"||lzE==="火"||(R.health&&R.health.length&&R.health[0].e==="火")) title="劲头充足，缓步为宜";
@@ -1754,18 +1815,19 @@ function yearTheme(C,MAP,Y,R){
 /* ===== 十年基调：原局使力方向＋大运十年底色＋过渡句，只出一次，不随流年变 =====
    干支与起止年随大运自动取；喜用/偏重两档按大运地支十年主气＋大运引动结果切换；
    喜用档除正印用定稿句外，按当步引动十神取现有 AREA_STAR.good 句，不新增文案 */
-function natalBaseLine(C){
-  var yx=AREA_ELEM[C.yong];
+function natalBaseLine(C,kid){
+  var yx=(kid?KID_AREA_ELEM:AREA_ELEM)[C.yong];
   var yongTou=C.gans.some(function(g,i){ return i!==2&&GAN_ELEM[g]===C.yong; });
   var yongRoot=C.zhis.some(function(z){ return zhiEle(z)===C.yong||HIDDEN[z].some(function(h){ return GAN_ELEM[h[0]]===C.yong&&h[1]>=0.3; }); });
-  var head="最适合你使力的方向是"+(yx?"「"+yx.short+"」":"");
-  if(!(yongRoot||yongTou)) head+="，根底不深，单靠它不够，要多借外力";
-  var body=C.score>=55?"扛事的底子厚，重活接得住":
-    (C.score>=45?"扛事的底子中等，稳着来能接住":"扛事的底子偏薄，硬扛不如找人搭手");
+  var head=(kid?"最适合下功夫的是":"最适合你使力的方向是")+(yx?"「"+yx.short+"」":"");
+  if(!(yongRoot||yongTou)) head+=kid?"，根底不深，得有人陪着慢慢打":"，根底不深，单靠它不够，要多借外力";
+  var body=kid
+    ?(C.score>=55?"坐得住、基础打得牢，难题也肯多想一步":(C.score>=45?"坐得住、基础中等，稳着来能跟上":"坐不住、基础还薄，需要有人陪着稳节奏"))
+    :(C.score>=55?"扛事的底子厚，重活接得住":(C.score>=45?"扛事的底子中等，稳着来能接住":"扛事的底子偏薄，硬扛不如找人搭手"));
   return head+(head.indexOf("，")>=0?"。":"，")+body+"。";
 }
-function decadeTone(C,MAP){
-  var dy=MAP&&MAP.dy,first=natalBaseLine(C);
+function decadeTone(C,MAP,kid){
+  var dy=MAP&&MAP.dy,first=natalBaseLine(C,kid);
   if(!dy||dy.gan==null||dy.zhi==null) return first+"接下来，看今年的运程。";
   var dyName=GAN[dy.gan]+ZHI[dy.zhi];
   var y0=dy.startDate?dy.startDate.y:null,y1=dy.endDate?dy.endDate.y:null;
@@ -1777,7 +1839,9 @@ function decadeTone(C,MAP){
   var zFav=fav.indexOf(zEl)>=0,zJi=C.ji.indexOf(zEl)>=0,gFav=fav.indexOf(gEl)>=0;
   var isFav=zFav?(badCnt===0):(zJi?false:(gFav&&badCnt===0));
   var mid;
-  if(isFav){
+  if(kid){
+    mid="步入"+dyName+"大运"+span+"，"+(isFav?KID_DECADE_GOOD:KID_DECADE_BAD);
+  } else if(isFav){
     var star=(th[0]&&th[0].pol==="good")?th[0].star:null;
     var good=star&&AREA_STAR[star]&&AREA_STAR[star].good?AREA_STAR[star].good:(AREA_ELEM[fav[0]]?AREA_ELEM[fav[0]].why:"");
     var tail=(star==="正印")
@@ -1796,10 +1860,13 @@ var SCENE_CAREER={
 };
 var SCENE_WEALTH_PAIR="打工一族可凭工作表现争取薪酬加幅。从商及自行接活者宜先将分账与权责说清，再洽谈合作，以免日后起争执。";
 var SCENE_WEALTH_PLAIN="合伙的分账要先说清，别把人情和账混在一起。";
-function appendScene(k,g){
+function appendScene(k,g,kid){
   if(!g||!g.trig||!g.items||!g.items.length) return;
   var scene="";
-  if(k==="career") scene=SCENE_CAREER[g.pol==="good"?"good":(g.pol==="warn"?"bad":"flat")];
+  if(kid){
+    if(k==="career") scene=KID_SCENE_CAREER[g.pol==="good"?"good":(g.pol==="warn"?"bad":"flat")];
+    else if(k==="wealth") scene=KID_SCENE_WEALTH;
+  } else if(k==="career") scene=SCENE_CAREER[g.pol==="good"?"good":(g.pol==="warn"?"bad":"flat")];
   else if(k==="wealth"){
     scene=g.items.some(function(v){ return ["比肩","劫财"].indexOf(v.star)>=0; })?SCENE_WEALTH_PAIR:SCENE_WEALTH_PLAIN;
   }
@@ -1813,7 +1880,7 @@ var WIN_CARE={
   "金":"呼吸道和皮肤偏敏感的一段，换季保暖、多补水，人多处少久留。",
   "水":"腰背和睡眠容易发沉的一段，别久坐憋尿，长途记得活动，睡眠要够。"
 };
-function keyWindows(C,DY,MAP,Y,R){
+function keyWindows(C,DY,MAP,Y,R,kid){
   if(!MAP||MAP.year==null) return [];
   var ms=monthGZList(MAP.year),fav=[C.yong].concat(C.xi),ji=C.ji;
   var hEl=(R&&R.health&&R.health.length)?R.health[0].e:null;
@@ -1842,28 +1909,28 @@ function keyWindows(C,DY,MAP,Y,R){
   var hold=byLow.filter(function(x){ return x.s<=-0.8&&!push.some(function(p){return p.i===x.i;}); }).slice(0,2);
   var care=cand.filter(function(x){ return x.care&&!push.some(function(p){return p.i===x.i;})&&!hold.some(function(h){return h.i===x.i;}); });
   if(care.length&&hold.length<2) hold.push(care[0]);
-  var PUSH_TXT={
+  var PUSH_TXT=kid?KID_PUSH_TXT:{
     "木":"适合报课、写方案、定长期规划，趁势把新点子落下来。",
     "火":"适合露脸、谈合作、推上线，该争取的机会主动争取。",
     "土":"适合谈预算、定分工，把手续和流程捋顺。",
     "金":"适合谈条件、签合同、收尾回款，条款逐条核对。",
     "水":"适合沟通引荐、串资源，把人脉和资源接起来。"
   };
-  var HOLD_GONG={
+  var HOLD_GONG=kid?KID_HOLD_GONG:{
     "日":"家里和身边人容易起摩擦，日程放缓，重要约定缓一缓。",
     "月":"工作上容易临时插单或意见相左，先稳住主线，别硬碰。",
     "年":"家里人和老关系上多留意，别赶着拍板，留出缓冲。",
     "时":"团队和后续安排容易反复，交付前多核一遍。"
   };
-  push.forEach(function(x){ picked[x.i]={when:x.when,kind:"push",tag:"可推进",t:PUSH_TXT[x.e]||"适合递方案、谈条件，趁势推一把。"}; });
+  push.forEach(function(x){ picked[x.i]={when:x.when,kind:"push",tag:"可推进",t:PUSH_TXT[x.e]||(kid?"适合定个小目标，趁势把该做的事做起来。":"适合递方案、谈条件，趁势推一把。")}; });
   var hi=0;
   hold.forEach(function(x){
     if(hi>=2)return;
     var isCare=x.care&&hEl;
     var hit=x.tags.filter(function(t){ return t.indexOf("冲")===0; })[0]||x.tags[0]||"";
     var g=hit.slice(-1),ht=HOLD_GONG[g];
-    if(isCare&&hi===0) picked[x.i]={when:x.when,kind:"care",tag:"要养护",t:WIN_CARE[hEl]||"身体最需养护的一段，作息放稳、别硬撑。"};
-    else picked[x.i]={when:x.when,kind:"hold",tag:"稳着来",t:ht||"节奏放缓，大额支出和重要签字先押后。"};
+    if(isCare&&hi===0) picked[x.i]={when:x.when,kind:"care",tag:"要养护",t:(kid?KID_WIN_CARE:WIN_CARE)[hEl]||"身体最需养护的一段，作息放稳、别硬撑。"};
+    else picked[x.i]={when:x.when,kind:"hold",tag:"稳着来",t:ht||(kid?"节奏放缓，想买的东西缓两天再定。":"节奏放缓，大额支出和重要签字先押后。")};
     hi++;
   });
   var out=Object.keys(picked).map(function(k){ return picked[k]; })
@@ -1886,8 +1953,200 @@ function haiOfYear(C,MAP,Y){
   }
   return hits;
 }
-function buildYearReport(C,DY,MAP,Y,sex){
-  var tone=Y.tone,g=TONE_GAME[tone]||TONE_GAME["平稳"],main=Y.mainObj;
+/* ================= 读书阶段（所选年份周岁 < 18）儿童措辞表 =================
+   排盘、十神、五行、合冲刑害、评级算法与成人完全一致，只换人话；成人分支一字不动 */
+function kidAge(birth,targetYear){
+  if(!birth||birth.y==null||targetYear==null) return null;
+  return targetYear-birth.y;
+}
+var KID_ASPECT_NAME={wealth:"心愿与零花",career:"学业",love:"人缘",health:"健康"};
+var KID_AREA_ELEM={
+  "木":{short:"学习吸收",why:"思路顺、吸收快，新知识新点子容易理出头绪",
+    risk:"想法多又铺得开，容易同时开好几个坑收不了尾",
+    act:"主目标定一个就好，其余先记进清单，隔一阵再回头取舍"},
+  "火":{short:"课堂表现",why:"发言、展示和主动请教更容易被看见、被认可",
+    risk:"容易上头抢跑或只顾热闹，课本上的基本功落不到位",
+    act:"重要发言先列三点要点，先交一份看得见结果的小作业"},
+  "土":{short:"心愿与零花",why:"想买什么、零花怎么安排都容易盘清楚，规矩定下来更踏实",
+    risk:"惦记的东西太多，或死守旧办法，决定容易一拖再拖",
+    act:"想买的东西先放两天再定，零花按一周一次慢慢安排"},
+  "金":{short:"规矩收口",why:"作业核对、按约定收尾都更利索",
+    risk:"容易硬碰硬或把话说满，仓促定案之后返工",
+    act:"和同学、家里说好的事写下来更稳，答应前留一晚再核对"},
+  "水":{short:"沟通人缘",why:"和同学老师交流、多方打听的回旋余地大",
+    risk:"信息杂、容易反复改主意，约定容易含混",
+    act:"重要沟通当天复述一遍，改主意前对照原来定的"}
+};
+var KID_AREA_STAR={
+  "比肩":{good:"身边有同学搭把手，分工理顺，一起推进比单干快",n:"同伴分工",people:"同班同学、一起玩的同伴、同组的伙伴",things:"小组分工、一起完成任务、并肩做一件事",
+    risk:"各干各的，或和身边人抢同一份东西",act:"开工前把谁做什么讲清，比默认别人会补位更稳"},
+  "劫财":{good:"一起玩能变成助力，东西分清楚反而更聚人",n:"人情往来",people:"同学、朋友、有零花或物件往来的同伴",things:"零花与玩具的分寸、借东西、替人出头、同资源竞争",
+    risk:"东西混在一起说不清，可能被拉着顶包",act:"谁的东西归谁记清楚，不替人背错、不临场顶包"},
+  "食神":{good:"手上出活顺，做出来的作品容易被看见、被夸奖",n:"作品产出",people:"老师、同学、看你作品的人",things:"作业、手作、画画与稳定输出",
+    risk:"光酝酿不动手，好窗口容易拖过去",act:"定一个能交出来的最小版本，先交再慢慢改"},
+  "伤官":{good:"表达有分量，意见说出来容易被听进去",n:"表达发言",people:"老师、班级里的人、公开场合的听众",things:"课堂发言、意见不同、和班规的摩擦",
+    risk:"话太冲，容易和老师同学顶起来",act:"有意见时先摆事实再说想法，不当场硬顶更容易被听进去"},
+  "正财":{good:"零花和想要的玩具安排得稳，手头可自己支配的空间比平时宽",n:"稳定零花",people:"家里人、管零花的长辈、固定一起玩的同伴",things:"零花、固定给的东西、日常想买的小物件",
+    risk:"只盯眼前小东西，可能为小利压上更想要的",act:"该留的零花留好，额外想买的控制在能承受的范围"},
+  "偏财":{good:"新鲜的好玩事接得上，临时得到的零花或新玩具来得顺手",n:"额外玩乐",people:"带来新点子的同学、亲戚、临时邀约的人",things:"临时约着玩、新玩具新游戏、意外的小惊喜",
+    risk:"玩过头或急着换东西，事后容易后悔",act:"单次投入设个上限，换东西前先问家里"},
+  "正官":{good:"班规和边界清楚，该得的认可、该担的角色容易落实",n:"课堂规矩",people:"老师、班干部、定规矩的人",things:"课堂规矩、班级职务、老师交代的事",
+    risk:"被条文捆住，该争取时反而没出声",act:"该报名、该争取的提前跟老师说清"},
+  "七杀":{good:"压力顶得住，扛下来的事能变成本事和底气",n:"硬任务压力",people:"催得紧的人、强势的同伴、突发状况",things:"突击测验、比赛压力、临时加派的任务",
+    risk:"硬扛到底，把压力转成冲突",act:"接硬任务前先问清要求和帮手，扛不住及时找老师"},
+  "正印":{good:"长辈或老师有人帮衬，请教、补课这类事办得顺",n:"长辈帮衬",people:"父母、老师、肯耐心教你的人",things:"请教、补课、书本资料、家里支持",
+    risk:"只看书不下场，事事等人拍板",act:"听完讲解自己先做一版，再拿去问"},
+  "偏印":{good:"换个思路反而通，冷门方向能钻出结果",n:"换思路钻研",people:"小圈子里懂得多的人、私下请教的对象",things:"换玩法、冷门兴趣、自己琢磨出来的路子",
+    risk:"想太多钻进死角出不来",act:"给自己设个止损点，到期换条路试试"}
+};
+var KID_AREA_DIR={
+  "比肩":["小组里的分工配合","一起玩的伙伴间怎么分","并肩做一件事时的比较"],
+  "劫财":["零花与东西的分寸","同学朋友间的借还与归还","被请托与竞争"],
+  "食神":["作业与作品的完成","需要展示的场合","稳定输出被看见"],
+  "伤官":["课堂上的表达与发言","与老师或班规的意见磨合","同辈之间的机会竞争"],
+  "正财":["零花与想买的小东西","和家里说清怎么给、怎么花","想要与够用之间的取舍"],
+  "偏财":["临时约着玩的机会","新玩具与新鲜玩意","玩乐与分寸的权衡"],
+  "正官":["课堂规矩与班级职务","老师交代的事与检查","该争取的角色怎么定"],
+  "七杀":["突击测验与比赛压力","竞争与对抗的压力","扛住还是找人帮忙的取舍"],
+  "正印":["不懂就问与补课","书本资料与家里支持","把基础打牢的办法"],
+  "偏印":["换种玩法与另辟路径","自己琢磨的冷门兴趣","想法与验证的取舍"]
+};
+var KID_AREA_POS={
+  "年":{gong:"长辈线",scene:"家里 · 长辈 · 校外",home:"家外",
+    people:"父母长辈、家里人、校外认识的人"},
+  "月":{gong:"学业线",scene:"课堂 · 同学 · 老师",home:"家外",
+    people:"同学、老师、同桌和同班伙伴"},
+  "日":{gong:"自身线",scene:"自己 · 好朋友 · 家里",home:"家内",
+    people:"自己、要好的同学，以及同住的家人"},
+  "时":{gong:"课外线",scene:"课外 · 兴趣 · 后面的安排",home:"家内",
+    people:"课外伙伴、兴趣班同学、弟弟妹妹"}
+};
+var KID_TONE_GAME={
+  "得力":{label:"顺风局",sub:"状态在线 · 顺势上分",diff:"轻松",play:"主动推进",bar:5,
+    lead:"这一年是「顺风局」：整体推力在你这边，适合主动推进，一口气报太多课外班则容易分散。"},
+  "平稳":{label:"平稳局",sub:"稳扎稳打 · 按节奏来",diff:"常规",play:"稳步推进",bar:3,
+    lead:"这一年是「平稳局」：没有大起大落，把听课、作业一件件做扎实最划算。"},
+  "留意":{label:"防守局",sub:"收着打 · 守住基本盘",diff:"偏高",play:"稳守待机",bar:2,
+    lead:"这一年打「防守局」：把作息、课业和精力守稳，比急着开新兴趣更要紧。"}
+};
+var KID_IMP_SHAPE={
+  "冲":"来势偏急，带点正面碰撞或临时变动",
+  "局":"影响面比较集中，不是零星小事",
+  "合":"以一起玩、结伴或被牵着走的形式出现",
+  "根":"直接牵动你自己的状态与底气",
+  "刑":"容易反复纠缠、久拖不决",
+  "害":"多半是间接牵扯、背后影响",
+  "伏吟":"旧事重来、原地打转",
+  "合喜":"有人或事主动贴近、把你带进一块儿，来得正是时候，顺势接住更省力",
+  "合顺":"有人或事主动贴近、把你带进一块儿，顺势接住更省力",
+  "合忌":"有人或事主动贴近、把你带进一块儿，容易被牵着走、不好脱身",
+  "合平":"有人或事主动贴近、把你带进一块儿，接不接看自己的取舍"
+};
+var KID_AREA_SELF={n:"精力底气",things:"要比平时多费神，状态容易绷紧",risk:"要比平时多费神，状态容易绷紧",
+  act:"重要安排缓一晚再定，日程别排满，留出缓冲。"};
+var KID_ASPECT_VIEW={
+  wealth:{
+    正财:{people:"家里管零花的长辈、固定给零花的人",things:"零花、固定给的小物件、日常想买的东西",
+      dirs:["零花与想买的小东西","和家里说清怎么给、怎么花","想要与够用之间的取舍"]},
+    偏财:{people:"带来新玩意的同学、亲戚、临时约着玩的人",things:"新玩具新游戏、临时约着玩、意外的小惊喜",
+      dirs:["临时约着玩的机会","新玩具与新鲜玩意","玩乐与分寸的权衡"]},
+    比肩:{people:"同班同学、一起玩的同伴、同组伙伴",things:"一起攒东西、分摊零花、同组里分东西",
+      dirs:["零花与物件怎么分","谁出什么先说清","一起玩还是各玩各的"]},
+    劫财:{people:"同学、朋友、有零花或物件往来的同伴",things:"借东西、换玩具、零花与人情混在一起",
+      dirs:["谁的东西归谁","借还与分寸","被请托与竞争"]}
+  },
+  career:{
+    正官:{people:"老师、班干部、定班规的人",things:"课堂规矩、班级职务、老师交代的事",
+      dirs:["课堂规矩与班级职务","老师交代的事与检查","该争取的角色怎么定"]},
+    七杀:{people:"催得紧的人、强势的同伴、突发状况",things:"突击测验、比赛压力、临时加派的任务",
+      dirs:["突击测验与比赛","竞争与压力","扛住还是找人帮忙"]},
+    伤官:{people:"老师、班级里的人、公开场合的听众",things:"课堂发言、意见不同、和班规的摩擦",
+      dirs:["课堂上的表达","与老师或班规的磨合","同辈之间的比较"]},
+    食神:{people:"老师、同学、看你作品的人",things:"作业、手作、画画与稳定输出",
+      dirs:["作业与作品的完成","需要展示的场合","稳定输出被看见"]},
+    正印:{people:"父母、老师、肯耐心教你的人",things:"请教、补课、书本资料、家里支持",
+      dirs:["不懂就问与补课","书本资料与家里支持","把基础打牢的办法"]},
+    偏印:{people:"懂得多的同学、私下请教的对象",things:"换玩法、冷门兴趣、自己琢磨的路子",
+      dirs:["换种玩法","自己琢磨的冷门兴趣","想法与验证的取舍"]},
+    比肩:{people:"同班同学、同组伙伴、一起比的同学",things:"小组分工、并肩完成作业、成绩上的比较",
+      dirs:["小组里的分工配合","一起做作业时的比较","谁负责哪一块"]},
+    劫财:{people:"同学、同桌、抢同一份机会的人",things:"小组活被分走、被请托代做、同班竞争",
+      dirs:["分工与功劳的归属","被请托与临时顶包","同班之间的竞争"]},
+    正财:{people:"家里管零花的长辈、看成绩的人",things:"用功与零花小奖励、日常踏实完成作业",
+      dirs:["用功与回报的对应","和家里说清约定","稳与变之间的取舍"]},
+    偏财:{people:"课外伙伴、兴趣班老师、临时约着玩的人",things:"临时活动、课外新兴趣、玩乐与课业的取舍",
+      dirs:["临时出现的新活动","课外兴趣怎么安排","玩乐与课业的权衡"]}
+  },
+  love:{
+    正财:{people:"要好的同学、一起玩的同伴、家里人",things:"一起玩、分享零食玩具、处得来的朋友",
+      dirs:["一起玩与分享","朋友间的约定","亲近与分寸的取舍"]},
+    偏财:{people:"新认识的同学、临时凑一块玩的人",things:"新朋友、热闹的玩乐、新鲜感带来的分心",
+      dirs:["新认识的同学","一起玩的新鲜感","玩乐与分寸的权衡"]},
+    正官:{people:"老师、班干部、人缘里说话有分量的人",things:"班级里的规矩、被认可、被推选",
+      dirs:["被老师和同学认可","班级里的规矩","相处里的分寸"]},
+    七杀:{people:"催得紧的同学、强势的玩伴、压力方",things:"小伙伴间的催促与拉扯、来得急的摩擦",
+      dirs:["强势玩伴的拉扯","来得急的小摩擦","退一步还是说清楚"]},
+    比肩:{people:"同班同学、要好的朋友、同圈子的伙伴",things:"各玩各的、并肩一起做、朋友间的比较",
+      dirs:["并肩一起玩的默契","各自空间与边界","同圈子里的比较"]},
+    劫财:{people:"同学、要好的朋友、因人情靠近的人",things:"零花与东西的分摊、朋友掺和、替人出头",
+      dirs:["东西与人情的边界","朋友间借还与归还","被请托与竞争"]},
+    食神:{people:"一起吃饭聊天的同学、玩得来的朋友",things:"相处轻松、一起说笑、日常里的小照顾",
+      dirs:["相处里的轻松感","一起玩的日常","把友情处得舒服"]},
+    伤官:{people:"同学、自己、说话的对象",things:"话直、挑毛病、情绪表达比平时多",
+      dirs:["表达与情绪的分寸","与同学的想法磨合","别把气话当真"]},
+    正印:{people:"老师、父母、照顾你的人和长辈",things:"被照顾、被理解、长辈意见",
+      dirs:["被照顾与被理解","老师和长辈的意见","相处里的安稳感"]},
+    偏印:{people:"自己、投缘的小圈子、心里没说出的话",things:"想得多说得少、各想各的、需要独处",
+      dirs:["想法不在一个频道","独处与各自的空间","把心里话说出来"]},
+    元气:{people:"自己、要好的同学、家里亲近的人",things:"自己状态紧、顾不上一起玩，耐心变薄",
+      dirs:["自己状态与耐心","少把压力带回家","缓一缓再一起玩"]}
+  }
+};
+var KID_HEALTH_TXT={
+  "木":"今年最要护的是肝、眼睛和筋骨。看书写字注意用眼，课间起来动一动，少熬夜，运动前先热身。",
+  "火":"今年最要护的是心和睡眠，情绪一上来就睡不踏实。少熬夜、少吃重口零食，运动时多留神，胸闷别拖。",
+  "土":"今年最要护的是脾胃和消化，吃不对就闹肚子。三餐按时、少喝冷饮、少贪凉，零食别当正餐。",
+  "金":"今年最要护的是呼吸道和皮肤，换季容易不舒服。换季注意保暖、多喝温水，人多处少久留。",
+  "水":"今年最要护的是腰背和睡眠，熬久了容易发沉。别久坐、注意腰腹保暖，课间多活动，睡眠要够。"
+};
+var KID_WIN_CARE={
+  "木":"肝和眼睛容易累的一段，看书写字注意用眼，课间起来动一动。",
+  "火":"火气最旺的一段，少熬夜、少争执，睡不踏实别拖。",
+  "土":"脾胃最需照看的一段，三餐按时、少喝冷饮，零食别当正餐。",
+  "金":"呼吸道和皮肤偏敏感的一段，换季保暖、多喝温水，人多处少久留。",
+  "水":"腰背和睡眠容易发沉的一段，别久坐，注意腰腹保暖，睡眠要够。"
+};
+var KID_PUSH_TXT={
+  "木":"适合定学习计划、把薄弱一科补起来，趁势把新点子落下来。",
+  "火":"适合发言、参加比赛和展示，该争取的机会主动争取。",
+  "土":"适合和老师沟通、把不懂的问透，把作业节奏捋顺。",
+  "金":"适合约同学一起复习、把小组的事定下来，规则和分工说清楚。",
+  "水":"适合约同学一起玩、把想请教的事聊开，好朋友之间多交流。"
+};
+var KID_HOLD_GONG={
+  "日":"家里和同学间容易起小摩擦，日程放缓，重要的约定缓一缓。",
+  "月":"作业和考试挤到一块，或老师的要求有变动，先稳住最要紧的一科。",
+  "年":"家里人和长辈那边多留意，别赶着拍板，留出缓冲。",
+  "时":"课外安排和小组活动容易反复，交作业前多核一遍。"
+};
+var KID_SCENE_CAREER={
+  good:"课堂上跟得住，作业按节奏完成，老师容易看到进步。课外想投入的事先排好次序，别铺太散，把课内这一头稳住。",
+  flat:"上课和作业按平常节奏来，稳住基础再谈加码。课外想多学一点，先听老师建议，别一下子给自己太多负担。",
+  bad:"先把课内听讲和作业保住，不急着再加课外任务。遇到跟不上的地方多请教，把基础补稳再往前走。"
+};
+var KID_SCENE_WEALTH="零花和想要的东西先分个轻重，该定的规矩和家里说清。和同学换东西、一起玩，谁出什么先讲明白，别为小账闹别扭。";
+var KID_DECADE_GOOD="这十年正是打底子的阶段，把听课、作业和阅读的习惯养稳，比急着往前赶更省力。";
+var KID_DECADE_BAD="这十年课业和成长要求比前些年高，也容易费神，先把基础和作息稳住，不必一下子给自己加太多课外负担。";
+var KID_THEME_TITLE={
+  hai:"低调行事，慎防口舌", peer:"一起玩乐，先说好规矩", fire:"劲头充足，缓步为宜",
+  xing:"先难后易，稳守后手", badMain:"守稳主线，不宜硬碰", goodMain:"借势而上，稳中求进",
+  wood:"思路畅达，先出一版", earth:"稳扎稳打，缓图扩充", metal:"主动争取，约定说清",
+  water:"留有余地，循序推进", good:"顺势而上，积极把握", bad:"稳守为本，零花有数",
+  flat:"按部就班，稳步向前"
+};
+function buildYearReport(C,DY,MAP,Y,sex,age){
+  var kid=(age!=null&&age<18);
+  var tone=Y.tone,g=(kid?KID_TONE_GAME:TONE_GAME)[tone]||TONE_GAME["平稳"],main=Y.mainObj;
   var fav=(tone==="得力"||tone==="平稳")?[C.yong].concat(C.xi):C.xi.filter(function(e){ return e!==C.bing; });
   if(!fav.length) fav=[C.yong];
   fav=fav.filter(function(e,i){ return fav.indexOf(e)===i; });
@@ -1899,26 +2158,27 @@ function buildYearReport(C,DY,MAP,Y,sex){
   /* 加分点：今年岁运真带到的喜用（信号≥阈值）才点，最多两条；今年一个都没带到时退回喜用首位 */
   var addEls=favS.filter(function(e){ return (sigF[e]||0)>=SIG_ADD; }).slice(0,2);
   if(!addEls.length) addEls=[favS[0]];
-  var a0=AREA_ELEM[addEls[0]]||AREA_ELEM["木"];
+  var A_ELEM=kid?KID_AREA_ELEM:AREA_ELEM,A_STAR=kid?KID_AREA_STAR:AREA_STAR,A_SELF=kid?KID_AREA_SELF:AREA_SELF;
+  var a0=A_ELEM[addEls[0]]||A_ELEM["木"];
   /* 注意点：今年信号最强的那个忌神；信号不足阈值时先不单列（由十神那条顶上）；「要避开」始终按信号最强的忌神给做法 */
   var warnEl=(sigW[unfavS[0]]||0)>=SIG_WARN?unfavS[0]:null;
-  var u0=AREA_ELEM[unfavS[0]]||AREA_ELEM["土"];
-  var items=impacts.map(function(imp){ return impactItem(imp,tone); });
+  var u0=A_ELEM[unfavS[0]]||A_ELEM["土"];
+  var items=impacts.map(function(imp){ return impactItem(imp,tone,kid); });
   if(!items.length){
-    items=[{gong:"整体",scene:"分散在日常各处",home:"",people:AREA_POS["日"].people,
-      things:"手头事务、日常安排与身边关系",dirs:DIR_NONE,how:"本年没有单独点名哪一块，影响分散在整体节奏里，一件一件处理更清楚。",star:"",tag:"",kind:"分散",pi:-1,pol:"flat",cert:false,hurt:[],aspects:[]}];
+    items=[{gong:"整体",scene:"分散在日常各处",home:"",people:(kid?KID_AREA_POS:AREA_POS)["日"].people,
+      things:kid?"课内课外与身边同学的事":"手头事务、日常安排与身边关系",dirs:DIR_NONE,how:"本年没有单独点名哪一块，影响分散在整体节奏里，一件一件处理更清楚。",star:"",tag:"",kind:"分散",pi:-1,pol:"flat",cert:false,hurt:[],aspects:[]}];
   }
   /* 健康直取五行，不挂靠十神条目：只有被引动才出，组内条目就是健康卡本身 */
-  var health=healthOfYear(C,MAP);
+  var health=healthOfYear(C,MAP,kid);
   /* 三个方面（财/事业/感情）当年被引动的条目：每个方面只放该方面自己的表述。
      同一方面同一颗星（同一组人/事/方向，只是引动方式不同）合并成一条：怎么来按序并列，状态取最重的一个 */
-  var groups=[],gmap={},POL_RANK={good:0,flat:1,bad:2};
+  var groups=[],gmap={},POL_RANK={good:0,flat:1,bad:2},A_NAME=kid?KID_ASPECT_NAME:ASPECT_NAME;
   items.forEach(function(it){
     var as=aspectsOf(it,sex); it.aspects=as;
     as.forEach(function(k){
-      if(!gmap[k]){ gmap[k]={key:k,name:ASPECT_NAME[k],items:[]}; groups.push(gmap[k]); }
+      if(!gmap[k]){ gmap[k]={key:k,name:A_NAME[k],items:[]}; groups.push(gmap[k]); }
       var gr=gmap[k],seen=(gr._seen=gr._seen||{});
-      var v=aspectViewOf(k,it),hs=v.how?[v.how]:[];
+      var v=aspectViewOf(k,it,kid),hs=v.how?[v.how]:[];
       var kk=it.star||it.tag||it.kind,old=seen[kk];
       if(old){
         hs.forEach(function(h){ if(h&&old.hows.indexOf(h)<0) old.hows.push(h); });
@@ -1944,57 +2204,57 @@ function buildYearReport(C,DY,MAP,Y,sex){
   ASPECT_ORDER.forEach(function(k){
     var g=gmap[k]||null,has=false;
     if(k==="health"){
-      if(!g) g={key:k,name:ASPECT_NAME[k],items:[]};
+      if(!g) g={key:k,name:A_NAME[k],items:[]};
       g.health=health; g.items=health; has=health.length>0; g.pol=has?"warn":"flat";
     } else has=!!(g&&g.items&&g.items.length);
-    if(!g) g={key:k,name:ASPECT_NAME[k],items:[]};
-    var flow=k==="wealth"?flowWealth(C,MAP,has):(k==="career"?flowCareer(C,MAP,Y,has):(k==="love"?flowLove(C,MAP,sex,has):flowHealth(C,MAP,health)));
+    if(!g) g={key:k,name:A_NAME[k],items:[]};
+    var flow=k==="wealth"?flowWealth(C,MAP,has,kid):(k==="career"?flowCareer(C,MAP,Y,has,kid):(k==="love"?flowLove(C,MAP,sex,has,kid):flowHealth(C,MAP,health)));
     g.base=bases[k]||""; g.flow=flow; g.trig=has;
     if(!has) g.pol="flat";
     outGroups.push(g);
   });
   groups=outGroups;
-  ASPECT_ORDER.forEach(function(k){ appendScene(k,gmap[k]); });
-  var first=items[0],starKey=impacts.length?impacts[0].star:"",star=starKey?(AREA_STAR[starKey]||AREA_SELF):null;
+  ASPECT_ORDER.forEach(function(k){ appendScene(k,gmap[k],kid); });
+  var first=items[0],starKey=impacts.length?impacts[0].star:"",star=starKey?(A_STAR[starKey]||A_SELF):null;
   var hud=[{k:"本年状态",v:g.label},{k:"副本难度",v:g.diff},{k:"推荐打法",v:g.play}];
   var event={items:items,groups:groups,health:health,gong:first.gong,scene:first.scene,home:first.home,people:first.people,
-    things:first.things,dirs:first.dirs,how:howOfEvent(Y,tone,main)};
+    things:first.things,dirs:first.dirs,how:howOfEvent(Y,tone,main,kid)};
   var warns=[];
-  if(warnEl){ var ux=AREA_ELEM[warnEl]; warns.push({tag:ux.short,t:ux.risk}); }
+  if(warnEl){ var ux=A_ELEM[warnEl]; warns.push({tag:ux.short,t:ux.risk}); }
   if(star) warns.push({tag:star.n,t:star.risk});
-  else if(Y.shenSun&&Y.shenSun.level!=="轻") warns.push({tag:"精力底气",t:"担事会比平时吃力，状态容易绷紧"});
+  else if(Y.shenSun&&Y.shenSun.level!=="轻") warns.push({tag:"精力底气",t:kid?"要比平时多费神，状态容易绷紧":"担事会比平时吃力，状态容易绷紧"});
   if(!warns.length) warns.push({tag:u0.short,t:u0.risk});
   if(warns.length<2&&Y.marks.some(function(m){ return m.n==="岁运并临"||m.n==="反吟"; }))
-    warns.push({tag:"节奏切换",t:"事来得急、变化快，容易临场被打乱"});
+    warns.push({tag:"节奏切换",t:kid?"事来得急、变化快，容易临场被打乱":"事来得急、变化快，容易临场被打乱"});
   /* 小人话术：只报流年支带过来的相害／穿中神，原局自带与大运带来的不报 */
   var haiLy=haiOfYear(C,MAP,Y).filter(function(h){ return h.from==="流年"; });
   if(haiLy.length){
     var haiHeavy=haiLy.some(function(h){
       return h.mid||((MAP.zhi===3&&h.zi===4)||(MAP.zhi===4&&h.zi===3));
     });
-    warns.push(haiHeavy?{tag:"防小人",t:"今年容易被人背后议论、暗中使绊子"}
+    warns.push(haiHeavy?{tag:"防小人",t:kid?"今年容易被同学背后议论、闹小别扭":"今年容易被人背后议论、暗中使绊子"}
       :{tag:"闲言",t:"今年容易有闲言碎语"});
   }
   /* 加分：保留信号最强的五行条一条，再加一条当年流年干支带来的喜用十神条（正面说法 AREA_STAR.good）。
      流年干五行在喜用集合时取流年干十神；不在则看流年支本气；都不在喜用集合时只出五行条。
      十神条若与「注意」撞标签（同一年同一格既加分又提醒）则不加，保持不矛盾 */
-  var buffs=addEls.map(function(e){ var x=AREA_ELEM[e]; return {tag:x.short,t:x.why}; });
+  var buffs=addEls.map(function(e){ var x=A_ELEM[e]; return {tag:x.short,t:x.why}; });
   var starPick=null;
   if(MAP){
     if(MAP.gan!=null&&fav.indexOf(GAN_ELEM[MAP.gan])>=0) starPick=tenGod(C.dGan,MAP.gan);
     else if(MAP.zhi!=null&&fav.indexOf(zhiEle(MAP.zhi))>=0) starPick=tenGod(C.dGan,HIDDEN[MAP.zhi][0][0]);
   }
-  var sp=starPick?(AREA_STAR[starPick]||null):null;
+  var sp=starPick?(A_STAR[starPick]||null):null;
   if(sp&&sp.good&&buffs.length&&buffs[0].tag!==sp.n&&!warns.some(function(w){ return w.tag===sp.n; })){
     buffs=[buffs[0],{tag:sp.n,t:sp.good}];
   }
   var guide=[{k:"可推进",t:a0.act+"。"},{k:"要避开",t:u0.act+"。",bad:true}];
   if(star&&star.act) guide.push({k:"应对落点",t:star.act+"。"});
-  else if(Y.shenSun) guide.push({k:"留后手",t:"重要决定留一晚复核，日程别排满，留出缓冲。"});
-  else guide.push({k:"稳节奏",t:"把大目标拆成季度小步，做完一件就及时收口。"});
-  var theme=yearTheme(C,MAP,Y,{buffs:buffs,warns:warns,health:health,toneKey:tone});
-  var windows=keyWindows(C,DY,MAP,Y,{health:health});
-  return {tone:g.label,toneKey:tone,sub:g.sub,hud:hud,decade:decadeTone(C,MAP),lead:theme.lead,title:theme.title,event:event,
+  else if(Y.shenSun) guide.push({k:"留后手",t:kid?"重要安排缓一晚再定，日程别排满，留出缓冲。":"重要决定留一晚复核，日程别排满，留出缓冲。"});
+  else guide.push({k:"稳节奏",t:kid?"把大目标拆成这周的小步，做完一件就及时收口。":"把大目标拆成季度小步，做完一件就及时收口。"});
+  var theme=yearTheme(C,MAP,Y,{buffs:buffs,warns:warns,health:health,toneKey:tone},kid);
+  var windows=keyWindows(C,DY,MAP,Y,{health:health},kid);
+  return {tone:g.label,toneKey:tone,sub:g.sub,hud:hud,decade:decadeTone(C,MAP,kid),lead:theme.lead,title:theme.title,event:event,
     buffs:buffs,warns:warns,guide:guide,health:health,windows:windows,
     meta:{year:MAP.year,score:Y.score,diff:g.diff,play:g.play}};
 }
@@ -2002,7 +2262,7 @@ if(typeof module!=="undefined"&&module.exports) module.exports={
   GAN,ZHI,GAN_ELEM,YANG,ZHI_MAIN,HIDDEN,LIUHE,LIUCHONG,LIUHAI,SANHE,SANHUI,XING3,ZIXING,ELEM,W,ZW,
   GONG,GONG_FULL,GONG_HOME,JIE_LON,JIE_NAME,JIE_ZHI,AREA_ELEM,AREA_STAR,AREA_DIR,DIR_NONE,AREA_POS,TONE_GAME,AREA_SELF,IMP_SHAPE,XINGP,
   ASPECT_ORDER,ASPECT_NAME,ASPECT_STAR,ASPECT_VIEW,aspectsOf,aspectViewOf,HEALTH_TAG,HEALTH_TXT,HBODY,healthOfYear,rescueOf,heHuaElem,beHuaStem,heHuaOK,dayunTheme,mainOf,juTrisOf,juBroken,juChongState,POSW,shenSunFor,
-  ei,elemAfter,signedPair,pair,zhiEle,huaOf,tenGod,jdn,sunLon,termJD,birthJD,jdToDate,bazi,yearGZ,dayunFull,mapYear,ruyiAnalyze,ruyiYear,howOfEvent,howOfImpact,buildImpacts,elemOfStar,yearElemSig,MU_ZHI,PEACH_BY,HEALTH_SYS,elementPower,tgWeight,baseWealth,baseLove,baseCareer,baseHealth,flowWealth,flowLove,flowCareer,flowHealth,monthGZList,yearTheme,natalBaseLine,decadeTone,keyWindows,haiOfYear,WIN_CARE,buildYearReport
+  ei,elemAfter,signedPair,pair,zhiEle,huaOf,tenGod,jdn,sunLon,termJD,birthJD,jdToDate,bazi,yearGZ,dayunFull,mapYear,ruyiAnalyze,ruyiYear,howOfEvent,howOfImpact,buildImpacts,elemOfStar,yearElemSig,MU_ZHI,PEACH_BY,HEALTH_SYS,elementPower,tgWeight,baseWealth,baseLove,baseCareer,baseHealth,flowWealth,flowLove,flowCareer,flowHealth,monthGZList,yearTheme,natalBaseLine,decadeTone,keyWindows,haiOfYear,WIN_CARE,buildYearReport,kidAge,KID_ASPECT_NAME,KID_AREA_ELEM,KID_AREA_STAR,KID_ASPECT_VIEW,KID_HEALTH_TXT
 };
 
 /* ============ 交互与渲染（v2：一次卡密 = 一个生辰的一个年份 + 年度档案） ============ */
@@ -2039,7 +2299,7 @@ function pad2(n){ return ("0"+n).slice(-2); }
 function computeYear(targetYear){
   var b=LAST.bazi,DY=LAST.DY,C=LAST.C,M=mapYear(targetYear,DY);
   var Y=ruyiYear(C,M.dy.gan,M.dy.zhi,M.gan,M.zhi);
-  var R=buildYearReport(C,DY,M,Y,gender);
+  var R=buildYearReport(C,DY,M,Y,gender,kidAge(LAST.birth,targetYear));
   return {M:M,Y:Y,R:R};
 }
 
@@ -2215,7 +2475,7 @@ function evPara(v,idx,total,noLead,noTag,tail){
 function evParas(v,idx,total,noLead,noTag,tail){
   var s=evPara(v,idx,total,noLead,noTag,tail),ps=[],k=s.indexOf("方向上，可以多想想这几件事：");
   if(k>0){ ps.push(s.slice(0,k)); s=s.slice(k); }
-  s.split(/(?=打工一族|从商及自行接活者)/).forEach(function(p){ if(p) ps.push(p); });
+  s.split(/(?=打工一族|从商及自行接活者|课堂上跟得住|上课和作业按平常|先把课内听讲|零花和想要的东西先分个轻重)/).forEach(function(p){ if(p) ps.push(p); });
   return ps.length?ps:[s];
 }
 function healthPara(x){ return x.t||("今年身体上要留意"+x.tag+"这一路，照平时的养护习惯来就好。"); }
@@ -2335,7 +2595,7 @@ function renderYear(){
   H+='<button class="btn" onclick="unlockNewYear()">解 锁 新 的 年 份 · 用 新 卡 密</button>'+
     '<button class="btn ghost" onclick="showArch()">我 的 年 度 档 案（'+mine.length+' 份）</button>'+
     '<div class="r-unlocked" id="r-unlocked-note" style="display:block">本设备已解锁 '+yrs.join("、")+' · 随时可回看</div>'+
-    '<div class="disc">仅供传统文化研习与自我探索参考，不作具体人事断言，<br>不用于断寿限、判生死、医疗或投资决策。<br>版本 v4.20</div>';
+    '<div class="disc">仅供传统文化研习与自我探索参考，不作具体人事断言，<br>不用于断寿限、判生死、医疗或投资决策。<br>版本 v4.22</div>';
   body.innerHTML=H;
 }
 
